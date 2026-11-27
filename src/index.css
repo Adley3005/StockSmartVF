@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  /* Enforce minimum body text size of 16px as required by the brief */
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+/* Custom helper animations for scanner laser and toasts */
+@keyframes laserSweep {
+  0% { top: 0%; opacity: 0.8; }
+  50% { top: 90%; opacity: 1; }
+  100% { top: 0%; opacity: 0.8; }
+}
+
+.animate-laser {
+  animation: laserSweep 1.6s ease-in-out infinite;
+}
+
+/* Hide scrollbar for category tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
