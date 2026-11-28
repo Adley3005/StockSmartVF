@@ -1,5 +1,5 @@
-import { Product, CustomerFiado, SaleTransaction } from '../types';
-import { getTodayISO, addDays } from '../utils/helpers';
+import { Product, CustomerFiado, SaleTransaction, SaleItem } from '../types';
+import { getTodayISO, addDays, limaTimeToISO } from '../utils/helpers';
 
 // Las fechas de la demo son relativas a hoy: d(-3) = hace 3 días, d(5) = dentro de 5 días.
 // Así la demo siempre muestra la misma mezcla de vencidos, por vencer y vigentes.
@@ -815,6 +815,17 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
 ];
 
 // Helper to seed initial sales so single source of truth is 100% consistent from start
+/** Último ticket usado por las ventas de demo (TK-0001 a TK-0005). */
+export const SEED_TICKET_COUNTER = 5;
+
+const line = (p: Product, quantity: number): SaleItem => ({
+  productId: p.id,
+  name: p.name,
+  unit: p.unit,
+  price: p.price,
+  quantity
+});
+
 export function createSeedSales(): SaleTransaction[] {
   const p15 = INITIAL_PRODUCTS.find(p => p.id === 'prod-15')!; // Leche Gloria 4.30
   const p34 = INITIAL_PRODUCTS.find(p => p.id === 'prod-34')!; // Pan Francés 3.00
@@ -827,80 +838,75 @@ export function createSeedSales(): SaleTransaction[] {
     {
       id: 'seed-sale-01',
       ticketNumber: 'TK-0001',
-      timestamp: `${TODAY}T07:15:00.000Z`,
+      timestamp: limaTimeToISO(TODAY, 7, 15),
       items: [
-        { product: p34, quantity: 2 }, // 6.00
-        { product: p15, quantity: 1 }  // 4.30
+        line(p34, 2), // 6.00
+        line(p15, 1)  // 4.30
       ],
       total: 10.30,
       paymentMethod: 'Efectivo',
       amountPaid: 10.30,
       change: 0,
-      synced: true,
       status: 'COMPLETED',
       deducted: { 'prod-34': 2, 'prod-15': 1 }
     },
     {
       id: 'seed-sale-02',
       ticketNumber: 'TK-0002',
-      timestamp: `${TODAY}T07:45:00.000Z`,
+      timestamp: limaTimeToISO(TODAY, 7, 45),
       items: [
-        { product: p14, quantity: 1 }, // 8.50
-        { product: p02, quantity: 2 }  // 8.40
+        line(p14, 1), // 8.50
+        line(p02, 2)  // 8.40
       ],
       total: 16.90,
       paymentMethod: 'Yape',
       amountPaid: 16.90,
       change: 0,
-      synced: true,
       status: 'COMPLETED',
       deducted: { 'prod-14': 1, 'prod-02': 2 }
     },
     {
       id: 'seed-sale-03',
       ticketNumber: 'TK-0003',
-      timestamp: `${TODAY}T08:20:00.000Z`,
+      timestamp: limaTimeToISO(TODAY, 8, 20),
       items: [
-        { product: p23, quantity: 2 }, // 6.00
-        { product: p15, quantity: 2 }  // 8.60
+        line(p23, 2), // 6.00
+        line(p15, 2)  // 8.60
       ],
       total: 14.60,
       paymentMethod: 'Efectivo',
       amountPaid: 20.00,
       change: 5.40,
-      synced: true,
       status: 'COMPLETED',
       deducted: { 'prod-23': 2, 'prod-15': 2 }
     },
     {
       id: 'seed-sale-04',
       ticketNumber: 'TK-0004',
-      timestamp: `${TODAY}T09:10:00.000Z`,
+      timestamp: limaTimeToISO(TODAY, 9, 10),
       items: [
-        { product: p34, quantity: 3 }, // 9.00
-        { product: p14, quantity: 1 }  // 8.50
+        line(p34, 3), // 9.00
+        line(p14, 1)  // 8.50
       ],
       total: 17.50,
       paymentMethod: 'Plin',
       amountPaid: 17.50,
       change: 0,
-      synced: true,
       status: 'COMPLETED',
       deducted: { 'prod-34': 3, 'prod-14': 1 }
     },
     {
       id: 'seed-sale-05',
       ticketNumber: 'TK-0005',
-      timestamp: `${TODAY}T10:00:00.000Z`,
+      timestamp: limaTimeToISO(TODAY, 10, 0),
       items: [
-        { product: p15, quantity: 3 }, // 12.90
-        { product: p23, quantity: 1 }  // 3.00
+        line(p15, 3), // 12.90
+        line(p23, 1)  // 3.00
       ],
       total: 15.90,
       paymentMethod: 'Efectivo',
       amountPaid: 50.00,
       change: 34.10,
-      synced: true,
       status: 'COMPLETED',
       deducted: { 'prod-15': 3, 'prod-23': 1 }
     }

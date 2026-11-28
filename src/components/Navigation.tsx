@@ -36,9 +36,6 @@ export const Navigation: React.FC<NavigationProps> = ({
     expiryCounts,
     fiadosSummary,
     isOnline,
-    toggleOnline,
-    pendingSyncCount,
-    syncOfflineData,
     shift,
     toggleShift,
     currentDateFormatted
@@ -266,35 +263,12 @@ export const Navigation: React.FC<NavigationProps> = ({
         {/* Bottom Shift & Sync Controls in Sidebar */}
         <div className="p-4 border-t border-slate-800 bg-slate-950/40 space-y-3">
           
-          {/* Connection status toggle */}
-          <div className="flex items-center justify-between text-xs bg-slate-900 p-2.5 rounded-xl border border-slate-800">
-            <button
-              onClick={toggleOnline}
-              className="flex items-center gap-2 text-left font-bold"
-              title="Alternar modo en línea / sin conexión"
-            >
-              <span className={`w-2.5 h-2.5 rounded-full ${
-                isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`} />
-              <span className={isOnline ? 'text-emerald-300' : 'text-amber-300'}>
-                {isOnline ? 'En línea' : 'Sin conexión'}
-              </span>
-            </button>
-
-            {pendingSyncCount > 0 && isOnline ? (
-              <button
-                onClick={syncOfflineData}
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 min-h-[32px] px-2 rounded-md text-xs font-black flex items-center gap-1 shadow transition"
-                title="Sincronizar ventas pendientes"
-              >
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                <span>{pendingSyncCount} pend.</span>
-              </button>
-            ) : (
-              <span className="text-xs text-slate-400 font-mono">
-                {isOnline ? 'Sincronizado' : `${pendingSyncCount} pendientes`}
-              </span>
-            )}
+          {/* Estado real de la conexión */}
+          <div role="status" className="flex items-center gap-2 text-xs bg-slate-900 p-2.5 rounded-xl border border-slate-800 font-bold">
+            <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
+            <span className={isOnline ? 'text-emerald-300' : 'text-amber-300'}>
+              {isOnline ? 'En línea' : 'Sin internet · se guarda en este equipo'}
+            </span>
           </div>
 
           {/* Turno toggle button */}

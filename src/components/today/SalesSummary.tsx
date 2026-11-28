@@ -43,16 +43,16 @@ export const SalesSummary: React.FC = () => {
           {showTop && (
             <ol id="top-vendidos" className="mt-3 space-y-1">
               {top.map((item, idx) => (
-                <li key={item.product.id} className="flex items-center gap-3 py-2">
+                <li key={item.productId} className="flex items-center gap-3 py-2">
                   <span className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-[14px] font-black flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <span className="flex-1 min-w-0 text-base font-semibold text-slate-900 truncate">
-                    {item.product.name}
+                    {item.name}
                   </span>
                   <span className="text-right shrink-0">
                     <span className="block text-[14px] font-bold text-slate-900">
-                      {formatUnitPlural(item.unitsSold, item.product.unit)}
+                      {formatUnitPlural(item.unitsSold, item.unit)}
                     </span>
                     <span className="block text-[13px] text-slate-500 tabular-nums">
                       {formatCurrency(item.totalSalesSol)}

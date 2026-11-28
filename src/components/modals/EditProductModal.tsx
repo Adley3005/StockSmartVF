@@ -15,14 +15,12 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
   const [price, setPrice] = useState<number>(0);
   const [cost, setCost] = useState<number>(0);
   const [minStock, setMinStock] = useState<number>(5);
-  const [expiryDate, setExpiryDate] = useState<string>('');
 
   useEffect(() => {
     if (product) {
       setPrice(product.price);
       setCost(product.cost);
       setMinStock(product.minStock);
-      setExpiryDate(product.expiryDate || '');
     }
   }, [product]);
 
@@ -41,8 +39,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
     editProduct(product.id, {
       price,
       cost,
-      minStock,
-      expiryDate
+      minStock
     });
     onClose();
   };
@@ -117,15 +114,9 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
                 className="w-full p-2.5 font-mono font-bold border border-slate-300 rounded-xl focus:border-emerald-600 outline-none text-sm"
               />
             </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Fecha Vencimiento:</label>
-              <input
-                type="date"
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-                className="w-full p-2 text-xs font-mono font-bold border border-slate-300 rounded-xl focus:border-emerald-600 outline-none"
-              />
-            </div>
+            <p className="self-end text-[13px] text-slate-600 leading-snug">
+              El vencimiento sale de los lotes. Para un lote nuevo usa <strong>Recibir mercadería</strong>.
+            </p>
           </div>
         </div>
 

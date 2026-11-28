@@ -27,9 +27,6 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { 
     isOnline, 
-    toggleOnline, 
-    pendingSyncCount, 
-    syncOfflineData, 
     shift, 
     cashier, 
     toggleShift, 
@@ -58,10 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 w-full">
             <WifiOff className="w-4 h-4 text-slate-900 shrink-0" />
             <span className="truncate">
-              <strong>Modo Sin Internet:</strong> Las ventas y stock se guardan en este dispositivo.
-            </span>
-            <span className="ml-auto bg-slate-950 text-amber-300 text-xs px-2 py-0.5 rounded font-mono shrink-0">
-              {pendingSyncCount} pendientes
+              <strong>Sin internet:</strong> puedes seguir vendiendo, todo se guarda en este equipo.
             </span>
           </div>
         </div>
@@ -102,36 +96,19 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right Status Controls */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           
-          {/* Connection Toggle (En línea / Sin internet) */}
-          <button
-            onClick={toggleOnline}
-            aria-label={isOnline ? 'En línea. Toca para probar el modo sin internet' : 'Sin internet. Toca para volver a estar en línea'}
-            className={`min-w-[44px] min-h-[44px] justify-center flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition border select-none shrink-0 ${
+          {/* Estado real de la conexión (solo informa, no se puede cambiar) */}
+          <span
+            role="status"
+            aria-label={isOnline ? 'Con internet' : 'Sin internet'}
+            className={`min-w-[44px] min-h-[44px] justify-center flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold border select-none shrink-0 ${
               isOnline
-                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/80'
-                : 'bg-amber-950/80 border-amber-500/60 text-amber-300 hover:bg-amber-900'
+                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+                : 'bg-amber-950/80 border-amber-500/60 text-amber-300'
             }`}
-            title="Toca para probar modo online/sin internet"
           >
-            <span 
-              className={`w-2.5 h-2.5 rounded-full ${
-                isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`} 
-            />
-            <span className="hidden sm:inline text-xs">
-              {isOnline ? 'En línea' : 'Sin internet'}
-            </span>
-            {pendingSyncCount > 0 && isOnline && (
-              <span 
-                onClick={(e) => { e.stopPropagation(); syncOfflineData(); }}
-                className="bg-emerald-500 text-slate-950 px-1.5 py-0.2 rounded-full text-xs font-black flex items-center gap-0.5"
-                title="Sincronizar ahora"
-              >
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                {pendingSyncCount}
-              </span>
-            )}
-          </button>
+            <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
+            <span className="hidden sm:inline text-xs">{isOnline ? 'En línea' : 'Sin internet'}</span>
+          </span>
 
           {/* Shift Button */}
           <button

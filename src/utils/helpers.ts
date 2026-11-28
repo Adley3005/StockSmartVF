@@ -4,12 +4,29 @@ import { Product, StockStatus, ExpiryStatus, CustomerFiado } from '../types';
  * Fecha única del sistema basada en zona horaria peruana
  */
 export function getTodayISO(): string {
-  // ISO format YYYY-MM-DD
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return toLimaDateISO(new Date());
+}
+
+/**
+ * Fecha (YYYY-MM-DD) de un instante en la zona de Lima, sin importar la zona del equipo.
+ * Las ventas guardan la hora en UTC: una venta a las 8 p. m. en Lima es 01:00 del día
+ * siguiente en UTC, así que no se puede comparar el texto del timestamp con "hoy".
+ */
+export function toLimaDateISO(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  // en-CA formatea como YYYY-MM-DD
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(d);
+}
+
+/** Instante (ISO en UTC) de una hora del día en Lima. Lima es UTC-5 todo el año (sin horario de verano). */
+export function limaTimeToISO(dayISO: string, hour: number, minute = 0): string {
+  const [y, m, d] = dayISO.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hour + 5, minute)).toISOString();
 }
 
 /**
@@ -35,7 +52,8 @@ export function formatLongDate(date = new Date()): string {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'America/Lima'
   };
   const str = date.toLocaleDateString('es-PE', options);
   // Capitalize first letter
@@ -192,4 +210,15 @@ export function getFiadoStatus(customer: CustomerFiado): FiadoStatus {
   if (customer.balance > customer.creditLimit) return 'Pasó su tope';
   if (customer.balance >= customer.creditLimit * 0.8) return 'Cerca del tope';
   return 'Al día';
+}
+
+/** Deja solo los dígitos de un celular peruano (quita espacios, guiones y el +51). */
+export function normalizePhone(phone: string): string {
+  const digits = (phone || '').replace(/\D/g, '');
+  return digits.length === 11 && digits.startsWith('51') ? digits.slice(2) : digits;
+}
+
+/** Celular peruano válido: 9 dígitos que empiezan con 9. */
+export function isValidPeruMobile(phone: string): boolean {
+  return /^9\d{8}$/.test(normalizePhone(phone));
 }

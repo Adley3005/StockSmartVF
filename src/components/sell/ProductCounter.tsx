@@ -32,7 +32,7 @@ export const ProductCounter: React.FC<ProductCounterProps> = ({ onOpenScanner, o
         list.push(p);
       }
     };
-    topProducts.forEach((t) => push(products.find((p) => p.id === t.product.id)));
+    topProducts.forEach((t) => push(products.find((p) => p.id === t.productId)));
     products.filter((p) => p.isTopSeller).forEach(push);
     return list;
   }, [products, topProducts]);
