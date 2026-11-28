@@ -114,6 +114,10 @@ src/
 10. **Más adelante:**
     - ~~Escáner real con cámara~~ ✅ Hecho: `useBarcodeScanner` (`src/hooks/`) usa `BarcodeDetector` y, si no existe, carga `@zxing/browser` bajo demanda. Necesita https (en `http://IP-PC:3000` no hay cámara; se puede escribir el código). Botón "Probar con un código de la demo" para presentaciones.
     - **Pendiente:** backend con sincronización (Firebase Firestore con persistencia offline, o Supabase). Requiere crear la cuenta y el proyecto; las llaves irían en variables de entorno de Vercel.
+11. **A futuro: bodega 3D para probar el escaneo** (idea aprobada, no empezar hasta terminar la app y el backend).
+    - Página aparte `bodega.html` con Three.js / React Three Fiber (no Unity): bodeguita low-poly con toldo de marca, estantes por góndola (colores de `aisles.ts`) y los productos de la demo. Recorrido en primera persona con teclado y mouse; al hacer clic, el producto se acerca y muestra su etiqueta grande.
+    - Se escanea con **código de barras** (estándar de los productos), apuntando el celular a la pantalla de la PC. Antes hay que pasar los códigos de la demo a **EAN-13 válidos** (hoy tienen 12 dígitos y sin dígito de control comprobado).
+    - Etiquetas sin logos de marcas reales. Uso: demo con pantalla compartida, un solo usuario. Multiusuario y stock sincronizado cuando exista el backend (tiempo real).
 
 ## Documentos de referencia
 
