@@ -115,6 +115,54 @@ const STORAGE_KEY = 'stocksmart_app_data_v2';
  * Descuenta `units` de un producto siguiendo FEFO: primero del lote que vence antes.
  * Función pura: devuelve un producto nuevo y no toca nada de afuera.
  */
+function takeFromLotsFefo(prod: Product, units: number): Lot[] {
+  const sorted = [...(prod.lots || [])].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+  const taken: Lot[] = [];
+  let remaining = units;
+  for (const lot of sorted) {
+    if (remaining <= 0) break;
+    const take = Math.min(lot.quantity, remaining);
+    if (take > 0) {
+      taken.push({ ...lot, quantity: take });
+      remaining -= take;
+    }
+  }
+  return taken;
+}
+
+/**
+ * Devuelve al stock lo que salió en una venta anulada, al mismo lote del que salió.
+ * Si el lote ya no existe (quedó en 0 y se borró), se vuelve a crear con su fecha.
+ * Para ventas antiguas sin detalle de lotes, devuelve las unidades al lote que vence antes.
+ */
+function restoreStockToLots(prod: Product, units: number, takenLots?: Lot[]): Product {
+  let lots = [...(prod.lots || [])];
+
+  if (takenLots && takenLots.length > 0) {
+    for (const taken of takenLots) {
+      const idx = lots.findIndex((l) => l.id === taken.id);
+      if (idx >= 0) {
+        lots[idx] = { ...lots[idx], quantity: lots[idx].quantity + taken.quantity };
+      } else {
+        lots.push({ ...taken });
+      }
+    }
+  } else if (lots.length > 0) {
+    lots.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+    lots[0] = { ...lots[0], quantity: lots[0].quantity + units };
+  } else {
+    lots = [{ id: `${prod.id}-restored`, quantity: units, expiryDate: prod.expiryDate, receivedAt: getTodayISO() }];
+  }
+
+  const stock = prod.stock + units;
+  return {
+    ...prod,
+    stock,
+    lots,
+    expiryDate: getProductEarliestExpiry({ ...prod, stock, lots })
+  };
+}
+
 function deductStockFefo(prod: Product, units: number): Product {
   const newStock = Math.max(0, prod.stock - units);
 
@@ -456,10 +504,13 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     //    (nunca más de lo que hay en stock). Así el updater de setProducts queda puro:
     //    solo lee `deductedMap`, no lo llena. En StrictMode el updater corre dos veces.
     const deductedMap: Record<string, number> = {};
+    const deductedLots: Record<string, Lot[]> = {};
     cart.forEach((item) => {
       const current = products.find((p) => p.id === item.product.id);
       if (current) {
-        deductedMap[current.id] = Math.min(current.stock, item.quantity);
+        const units = Math.min(current.stock, item.quantity);
+        deductedMap[current.id] = units;
+        deductedLots[current.id] = takeFromLotsFefo(current, units);
       }
     });
 
@@ -483,7 +534,8 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       customerId,
       synced: isOnline,
       status: 'COMPLETED',
-      deducted: deductedMap
+      deducted: deductedMap,
+      deductedLots
     };
 
     // 2. Add to sales history
@@ -544,37 +596,13 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const undoLastSale = () => {
     if (!lastCompletedSale) return;
 
-    // 1. Restore exact deducted stock
+    // 1. Devolver exactamente lo descontado, a los mismos lotes
+    const sale = lastCompletedSale;
     setProducts((prev) =>
       prev.map((prod) => {
-        const unitsToRestore = lastCompletedSale.deducted?.[prod.id] ?? 0;
+        const unitsToRestore = sale.deducted?.[prod.id] ?? 0;
         if (unitsToRestore <= 0) return prod;
-
-        const newStock = prod.stock + unitsToRestore;
-        let updatedLots = prod.lots ? [...prod.lots] : [];
-
-        // Put back into lot or current expiry
-        if (updatedLots.length > 0) {
-          updatedLots[0] = {
-            ...updatedLots[0],
-            quantity: updatedLots[0].quantity + unitsToRestore
-          };
-        } else {
-          updatedLots = [
-            {
-              id: `${prod.id}-restored-${Date.now()}`,
-              quantity: newStock,
-              expiryDate: prod.expiryDate,
-              receivedAt: getTodayISO()
-            }
-          ];
-        }
-
-        return {
-          ...prod,
-          stock: newStock,
-          lots: updatedLots
-        };
+        return restoreStockToLots(prod, unitsToRestore, sale.deductedLots?.[prod.id]);
       })
     );
 

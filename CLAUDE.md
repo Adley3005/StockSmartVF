@@ -62,7 +62,7 @@ src/
 
 - **Lotes y FEFO.** El stock de un producto es la suma de `lots[].quantity`. Las ventas descuentan primero del lote que vence antes. `expiryDate` del producto = vencimiento más próximo entre sus lotes (`getProductEarliestExpiry`).
 - **Recibir mercadería** crea un lote nuevo y **exige** una fecha de vencimiento. Nunca sobrescribe la fecha de los lotes existentes.
-- **Deshacer venta** devuelve exactamente lo descontado (`sale.deducted[productId]`), no la cantidad vendida. El ticket queda con `status: 'ANULADO'`. No se borra.
+- **Deshacer venta** devuelve exactamente lo descontado (`sale.deducted[productId]`), no la cantidad vendida, y **al mismo lote** del que salió (`sale.deductedLots`, ver `restoreStockToLots`). El ticket queda con `status: 'ANULADO'`. No se borra.
 - **Los tickets son correlativos** y nunca se reutiliza un número.
 - **Contar stock** solo ajusta los productos que el usuario modificó, y guarda un `StockAdjustmentRecord`.
 - **Abono mayor que la deuda:** el saldo queda en 0 y `registerAbono` devuelve `changeDue` (el vuelto). No se pierde.

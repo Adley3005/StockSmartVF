@@ -48,6 +48,7 @@ export interface SaleTransaction {
   synced: boolean;
   status: 'COMPLETED' | 'ANULADO';
   deducted: Record<string, number>; // Cantidad real descontada por producto
+  deductedLots?: Record<string, Lot[]>; // De qué lote salió cada unidad (para deshacer exacto)
 }
 
 export interface CustomerMovement {
