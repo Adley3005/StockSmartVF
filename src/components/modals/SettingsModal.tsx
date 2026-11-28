@@ -1,6 +1,7 @@
 import React from 'react';
 import { useBodega } from '../../context/BodegaContext';
 import { ProfileEditor } from '../settings/ProfileEditor';
+import { PlansPanel } from '../settings/PlansPanel';
 import { Settings, Sparkles, X, Check, Store, ShieldCheck, UserCheck } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -28,7 +29,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 select-none">
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div className={`bg-white rounded-3xl ${activeSubTab === 'plans' ? 'max-w-5xl' : 'max-w-lg'} w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200`}>
         
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -137,24 +138,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             </div>
           </div>
         ) : (
-          <div className="space-y-3 text-xs">
-            {/* Bodega Pro active */}
-            <div className="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
-                  PLAN ACTUAL
-                </span>
-                <span className="font-mono font-black text-sm text-emerald-900">S/ 39 / mes</span>
-              </div>
-              <h4 className="text-sm font-black text-slate-900">Bodega Pro (Ilimitado)</h4>
-              <ul className="space-y-1 text-slate-700 text-xs">
-                <li className="flex items-center gap-1.5">✓ Cuaderno de fiados con avisos por WhatsApp</li>
-                <li className="flex items-center gap-1.5">✓ Modo sin internet para cuando se corta la señal</li>
-                <li className="flex items-center gap-1.5">✓ Alertas automáticas de vencimiento a 7 días</li>
-                <li className="flex items-center gap-1.5">✓ Soporte en español por WhatsApp</li>
-              </ul>
-            </div>
-          </div>
+          <PlansPanel />
         )}
 
         {/* Footer */}

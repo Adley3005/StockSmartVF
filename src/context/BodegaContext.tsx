@@ -38,6 +38,7 @@ import { subscribeBodega, writeChanges, uploadAll, SyncedData } from '../data/cl
 import { LoadingScreen } from '../auth/LoadingScreen';
 import { Onboarding } from '../onboarding/Onboarding';
 import { starterData, StartChoice } from '../data/starters';
+import type { PlanId } from '../domain/plans';
 import { DEMO_PROFILE, cleanName, cleanPersonName, normalizeMethods } from '../domain/profile';
 
 type InventoryFilter = 'todos' | 'agotados' | 'bajos' | 'vencidos' | 'por_vencer';
@@ -112,6 +113,7 @@ interface BodegaContextType {
   updateProfile: (changes: Partial<Pick<BodegaProfile, 'ownerName' | 'bodegaName' | 'paymentMethods'>>) => void;
   acceptedPaymentMethods: PaymentMethod[];
   usesFiado: boolean;
+  currentPlan: PlanId;
   toggleShift: () => void;
   currentDateFormatted: string;
   exportBackupJSON: () => string;
@@ -704,6 +706,8 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
         updateProfile,
         acceptedPaymentMethods: profile.paymentMethods,
         usesFiado: profile.paymentMethods.includes('Fiado'),
+        // Cuentas creadas antes de los planes: Pro
+        currentPlan: profile.plan ?? 'pro',
         toggleShift,
         currentDateFormatted: formatLongDate(),
         exportBackupJSON,

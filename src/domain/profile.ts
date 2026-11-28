@@ -7,7 +7,8 @@ export const DEMO_PROFILE: BodegaProfile = {
   ownerName: 'Don Pepe',
   bodegaName: 'Minimarket Don Pepe',
   paymentMethods: ALL_PAYMENT_METHODS,
-  createdAt: ''
+  createdAt: '',
+  plan: 'pro'
 };
 
 /** Limpia lo que escribió la persona: sin espacios de más y con mayúscula inicial. */

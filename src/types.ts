@@ -1,3 +1,5 @@
+import type { PlanId } from './domain/plans';
+
 export type StockStatus = 'Agotado' | 'Bajo' | 'OK';
 export type ExpiryStatus = 'Vencido' | 'Por vencer' | 'Vigente';
 
@@ -115,4 +117,6 @@ export interface BodegaProfile {
   /** Formas de pago que acepta. Efectivo siempre está; si no incluye 'Fiado', se oculta el cuaderno. */
   paymentMethods: PaymentMethod[];
   createdAt: string;
+  /** Plan de suscripción. Sin valor = cuenta anterior a los planes, que queda en Pro. */
+  plan?: PlanId;
 }

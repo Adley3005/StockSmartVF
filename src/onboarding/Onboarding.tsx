@@ -79,7 +79,9 @@ export const Onboarding: React.FC<OnboardingProps> = ({ defaultOwnerName = '', o
         ownerName: cleanPersonName(ownerName),
         bodegaName: cleanName(bodegaName),
         paymentMethods: normalizeMethods(methods),
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        // Las cuentas nuevas empiezan en el plan gratuito
+        plan: 'gratis'
       },
       start
     );

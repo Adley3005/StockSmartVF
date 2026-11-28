@@ -1,0 +1,24 @@
+import { describe, it, expect } from 'vitest';
+import { PLANS, planById, planRank } from './plans';
+import { DEMO_PROFILE } from './profile';
+
+describe('planes de suscripción', () => {
+  it('hay tres planes en orden: gratis, básico, pro', () => {
+    expect(PLANS.map((p) => p.id)).toEqual(['gratis', 'basico', 'pro']);
+    expect(planRank('pro')).toBeGreaterThan(planRank('basico'));
+    expect(planRank('basico')).toBeGreaterThan(planRank('gratis'));
+  });
+
+  it('el anual regala 2 meses y el gratuito no cuesta nada', () => {
+    for (const p of PLANS) expect(p.yearly).toBe(p.monthly * 10);
+    expect(planById('gratis').monthly).toBe(0);
+  });
+
+  it('solo un plan es el recomendado', () => {
+    expect(PLANS.filter((p) => p.recommended)).toHaveLength(1);
+  });
+
+  it('las cuentas anteriores a los planes (perfil demo) quedan en Pro', () => {
+    expect(DEMO_PROFILE.plan).toBe('pro');
+  });
+});

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useBodega } from '../context/BodegaContext';
 import { useAuth } from '../auth/AuthGate';
 import { firstName, initialsOf } from '../domain/profile';
+import { planById } from '../domain/plans';
 import { 
   Store, 
   Wifi, 
@@ -32,6 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
     isOnline, 
     shift, 
     profile,
+    currentPlan,
     toggleShift, 
     currentDateFormatted,
     activeTab,
@@ -146,6 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="px-3 py-2">
                   <p className="font-extrabold text-white text-sm">{profile.ownerName}</p>
                   <p className="text-slate-400 text-xs">{profile.bodegaName} · Turno {shift}</p>
+                  <p className="text-amber-300 text-xs mt-0.5">Plan: {planById(currentPlan).name}</p>
                   <p className="text-emerald-400 text-xs mt-0.5">
                     {cloud ? `Guardado en la nube · ${user?.email ?? ''}` : 'Guardado solo en este equipo'}
                   </p>
