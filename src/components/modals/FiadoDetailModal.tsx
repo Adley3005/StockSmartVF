@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useBodega } from '../../context/BodegaContext';
 import { CustomerFiado } from '../../types';
 import { X, Coins, Send, MapPin, Phone, Edit2, Check, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
-import { formatCurrency } from '../../utils/helpers';
+import { formatCurrency, maskPhone } from '../../utils/helpers';
 
 interface FiadoDetailModalProps {
   customerId: string | null;
@@ -73,7 +73,7 @@ export const FiadoDetailModal: React.FC<FiadoDetailModalProps> = ({
                 <span>{customer.reference}</span>
                 <span className="text-slate-300">•</span>
                 <Phone className="w-3.5 h-3.5 text-slate-400" />
-                <span>{customer.phone}</span>
+                <span>{maskPhone(customer.phone)}</span>
               </p>
             </div>
           </div>

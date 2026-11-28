@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
     hoy: { title: 'Hoy', subtitle: 'Lo que toca hacer y cuánto vendiste' },
     vender: { title: 'Vender (Mostrador)', subtitle: 'Cobro rápido, lector de códigos y fiados' },
     productos: { title: 'Productos', subtitle: 'Lo que tienes, lo que falta y lo que vence' },
-    fiados: { title: 'Cuaderno de Fiados', subtitle: 'Límites de crédito vecinal y registro de abonos' }
+    fiados: { title: 'Fiados', subtitle: 'Quién te debe, cuánto y hasta dónde fiar' }
   };
 
   const currentViewInfo = activeTabTitles[activeTab] || activeTabTitles.hoy;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CustomerFiado } from '../../types';
 import { Search, AlertCircle, X } from 'lucide-react';
-import { formatCurrency, normalizeText as normalize } from '../../utils/helpers';
+import { formatCurrency, normalizeText as normalize, getFiadoStatus } from '../../utils/helpers';
 
 interface FiadoCustomerPickerProps {
   customers: CustomerFiado[];
@@ -13,8 +13,9 @@ interface FiadoCustomerPickerProps {
 }
 
 const debtState = (c: CustomerFiado) => {
-  if (c.balance > c.creditLimit) return { label: 'Pasó su tope', tone: 'text-red-800 bg-red-100' };
-  if (c.balance >= c.creditLimit * 0.8) return { label: 'Cerca del tope', tone: 'text-amber-900 bg-amber-100' };
+  const status = getFiadoStatus(c);
+  if (status === 'Pasó su tope') return { label: status, tone: 'text-red-800 bg-red-100' };
+  if (status === 'Cerca del tope') return { label: status, tone: 'text-amber-900 bg-amber-100' };
   return { label: 'Puede fiar', tone: 'text-green-800 bg-green-100' };
 };
 

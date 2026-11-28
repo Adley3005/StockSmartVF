@@ -180,3 +180,16 @@ export function getCustomerLastPaymentDays(customer: CustomerFiado): number {
   const daysDiff = getDaysDifference(latestAbono.date, getTodayISO());
   return Math.max(0, Math.abs(daysDiff));
 }
+
+export type FiadoStatus = 'Pasó su tope' | 'Cerca del tope' | 'Al día' | 'Sin deuda';
+
+/**
+ * Estado del fiado de un vecino (un solo criterio para toda la app):
+ * pasó su tope (> 100 %), cerca del tope (≥ 80 %), al día, o sin deuda.
+ */
+export function getFiadoStatus(customer: CustomerFiado): FiadoStatus {
+  if (customer.balance <= 0) return 'Sin deuda';
+  if (customer.balance > customer.creditLimit) return 'Pasó su tope';
+  if (customer.balance >= customer.creditLimit * 0.8) return 'Cerca del tope';
+  return 'Al día';
+}

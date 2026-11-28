@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CustomerFiado } from '../../types';
 import { useBodega } from '../../context/BodegaContext';
 import { Send, Copy, Check, X, MessageCircle } from 'lucide-react';
-import { formatCurrency } from '../../utils/helpers';
+import { formatCurrency, maskPhone } from '../../utils/helpers';
 
 interface WhatsAppReminderModalProps {
   customer: CustomerFiado | null;
@@ -64,7 +64,7 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
         <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs flex justify-between items-center">
           <div>
             <p className="font-extrabold text-slate-900">{customer.name}</p>
-            <p className="text-xs text-slate-500 font-mono">Teléfono: +51 {customer.phone}</p>
+            <p className="text-xs text-slate-500 font-mono">Teléfono: +51 {maskPhone(customer.phone)}</p>
           </div>
           <span className="text-base font-black font-mono text-slate-900">
             {formatCurrency(customer.balance)}
