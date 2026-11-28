@@ -233,7 +233,7 @@ export const FiadosView: React.FC<FiadosViewProps> = ({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                    <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-slate-500">
                         Tope: <strong className="text-slate-700 font-mono">{formatCurrency(customer.creditLimit)}</strong>
                       </span>

@@ -51,11 +51,11 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
               <h3 className="text-sm font-black text-slate-900">
                 Aviso por WhatsApp
               </h3>
-              <p className="text-[11px] text-slate-500">Tono cordial de confianza de barrio</p>
+              <p className="text-xs text-slate-500">Tono cordial de confianza de barrio</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
+          <button onClick={onClose} aria-label="Cerrar" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -64,7 +64,7 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
         <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs flex justify-between items-center">
           <div>
             <p className="font-extrabold text-slate-900">{customer.name}</p>
-            <p className="text-[11px] text-slate-500 font-mono">Teléfono: +51 {customer.phone}</p>
+            <p className="text-xs text-slate-500 font-mono">Teléfono: +51 {customer.phone}</p>
           </div>
           <span className="text-base font-black font-mono text-slate-900">
             {formatCurrency(customer.balance)}

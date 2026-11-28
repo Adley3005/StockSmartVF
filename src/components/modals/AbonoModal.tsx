@@ -72,11 +72,11 @@ export const AbonoModal: React.FC<AbonoModalProps> = ({ customerId, isOpen, onCl
               <h3 className="text-sm font-black text-slate-900">
                 Registrar Abono
               </h3>
-              <p className="text-[11px] text-slate-500">Pago a cuenta en el cuaderno</p>
+              <p className="text-xs text-slate-500">Pago a cuenta en el cuaderno</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -128,28 +128,28 @@ export const AbonoModal: React.FC<AbonoModalProps> = ({ customerId, isOpen, onCl
                 <button
                   type="button"
                   onClick={() => handleQuickAmount(10)}
-                  className="min-h-[42px] bg-slate-100 hover:bg-slate-200 rounded-xl"
+                  className="min-h-[44px] bg-slate-100 hover:bg-slate-200 rounded-xl"
                 >
                   S/ 10
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickAmount(20)}
-                  className="min-h-[42px] bg-slate-100 hover:bg-slate-200 rounded-xl"
+                  className="min-h-[44px] bg-slate-100 hover:bg-slate-200 rounded-xl"
                 >
                   S/ 20
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickAmount(50)}
-                  className="min-h-[42px] bg-slate-100 hover:bg-slate-200 rounded-xl"
+                  className="min-h-[44px] bg-slate-100 hover:bg-slate-200 rounded-xl"
                 >
                   S/ 50
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickAmount(customer.balance)}
-                  className="min-h-[42px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl truncate"
+                  className="min-h-[44px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl truncate"
                   title="Pagar la deuda total"
                 >
                   Total

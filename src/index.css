@@ -27,3 +27,10 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Accesibilidad (público de 25 a 55+ años): el texto más pequeño de la app es 13 px.
+   Tailwind trae text-xs = 12 px; aquí se sube a 13 px para toda la app. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+}

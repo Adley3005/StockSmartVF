@@ -78,7 +78,7 @@ export const FiadoDetailModal: React.FC<FiadoDetailModalProps> = ({
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -106,7 +106,7 @@ export const FiadoDetailModal: React.FC<FiadoDetailModalProps> = ({
                   </span>
                   <button
                     onClick={() => { setNewLimit(customer.creditLimit); setIsEditingLimit(true); }}
-                    className="p-1.5 hover:bg-slate-200 rounded-lg text-slate-600 cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-slate-200 text-slate-600 cursor-pointer"
                     title="Editar tope de fiado"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -122,7 +122,7 @@ export const FiadoDetailModal: React.FC<FiadoDetailModalProps> = ({
                   />
                   <button
                     onClick={handleSaveLimit}
-                    className="p-1.5 bg-emerald-600 text-white rounded-lg cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-600 text-white cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                   </button>
@@ -169,7 +169,7 @@ export const FiadoDetailModal: React.FC<FiadoDetailModalProps> = ({
                       <p className="font-bold text-slate-900 leading-tight">
                         {mov.description}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-400 mt-0.5">
                         {mov.date} {mov.ticketNumber ? `• ${mov.ticketNumber}` : ''}
                       </p>
                     </div>

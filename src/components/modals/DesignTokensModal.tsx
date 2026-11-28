@@ -29,7 +29,7 @@ export const DesignTokensModal: React.FC<DesignTokensModalProps> = ({ isOpen, on
             </div>
           </div>
 
-          <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <button onClick={onClose} aria-label="Cerrar" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-500">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -52,56 +52,56 @@ export const DesignTokensModal: React.FC<DesignTokensModalProps> = ({ isOpen, on
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {/* Brand */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
                   #16A34A
                 </div>
                 <p className="font-extrabold text-slate-900">brand / primary</p>
-                <p className="text-[11px] text-slate-500">Botones de cobro, identidad de bodega, saldo al día.</p>
+                <p className="text-xs text-slate-500">Botones de cobro, identidad de bodega, saldo al día.</p>
               </div>
 
               {/* Success */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold text-xs">
                   #10B981
                 </div>
                 <p className="font-extrabold text-slate-900">success (OK)</p>
-                <p className="text-[11px] text-slate-500">Stock OK (&ge; mínimo), fiado &lt; 70%, sincronizado.</p>
+                <p className="text-xs text-slate-500">Stock OK (&ge; mínimo), fiado &lt; 70%, sincronizado.</p>
               </div>
 
               {/* Warning */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-xs">
                   #F59E0B
                 </div>
                 <p className="font-extrabold text-slate-900">warning (Alerta)</p>
-                <p className="text-[11px] text-slate-500">Stock Bajo, por vencer (&le; 7d), fiado 70-99%, offline.</p>
+                <p className="text-xs text-slate-500">Stock Bajo, por vencer (&le; 7d), fiado 70-99%, offline.</p>
               </div>
 
               {/* Danger */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-red-600 flex items-center justify-center text-white font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-red-600 flex items-center justify-center text-white font-bold text-xs">
                   #DC2626
                 </div>
                 <p className="font-extrabold text-slate-900">danger (Agotado)</p>
-                <p className="text-[11px] text-slate-500">Stock Agotado (0 uds), deuda que superó tope.</p>
+                <p className="text-xs text-slate-500">Stock Agotado (0 uds), deuda que superó tope.</p>
               </div>
 
               {/* Danger Strong */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-rose-950 flex items-center justify-center text-rose-200 font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-rose-950 flex items-center justify-center text-rose-200 font-bold text-xs">
                   #4C0519
                 </div>
                 <p className="font-extrabold text-slate-900">danger-strong (Vencido)</p>
-                <p className="text-[11px] text-slate-500">Vencido (fecha pasada). Máxima urgencia sanitaria.</p>
+                <p className="text-xs text-slate-500">Vencido (fecha pasada). Máxima urgencia sanitaria.</p>
               </div>
 
               {/* Neutral */}
               <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-                <div className="h-7 w-full rounded-lg bg-slate-900 flex items-center justify-center text-white font-bold text-[10px]">
+                <div className="h-7 w-full rounded-lg bg-slate-900 flex items-center justify-center text-white font-bold text-xs">
                   #0F172A
                 </div>
                 <p className="font-extrabold text-slate-900">neutral / dark</p>
-                <p className="text-[11px] text-slate-500">Saldos normales fiado, encabezado, texto de alta legibilidad.</p>
+                <p className="text-xs text-slate-500">Saldos normales fiado, encabezado, texto de alta legibilidad.</p>
               </div>
             </div>
           </div>
@@ -143,19 +143,19 @@ export const DesignTokensModal: React.FC<DesignTokensModalProps> = ({ isOpen, on
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
               <div className="p-2.5 bg-slate-100 rounded-xl">
                 <p className="font-black text-slate-900">4px / 8px</p>
-                <p className="text-[11px] text-slate-500">Microespaciado</p>
+                <p className="text-xs text-slate-500">Microespaciado</p>
               </div>
               <div className="p-2.5 bg-slate-100 rounded-xl">
                 <p className="font-black text-slate-900">12px / 16px</p>
-                <p className="text-[11px] text-slate-500">Padding de tarjeta</p>
+                <p className="text-xs text-slate-500">Padding de tarjeta</p>
               </div>
               <div className="p-2.5 bg-slate-100 rounded-xl">
                 <p className="font-black text-slate-900">24px / 32px</p>
-                <p className="text-[11px] text-slate-500">Separación de bloques</p>
+                <p className="text-xs text-slate-500">Separación de bloques</p>
               </div>
               <div className="p-2.5 bg-emerald-100 text-emerald-950 rounded-xl border border-emerald-300">
                 <p className="font-black">&ge; 48px</p>
-                <p className="text-[11px]">Área táctil mínima</p>
+                <p className="text-xs">Área táctil mínima</p>
               </div>
             </div>
           </div>
@@ -195,19 +195,19 @@ export const DesignTokensModal: React.FC<DesignTokensModalProps> = ({ isOpen, on
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
               <p className="font-bold text-slate-700">Umbrales de Cuaderno de Fiados:</p>
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-emerald-700">&lt; 70% del tope (Bajo riesgo)</span>
                   <div className="w-32 bg-slate-200 h-2 rounded-full overflow-hidden">
                     <div className="bg-emerald-500 h-full w-[45%]" />
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-amber-700">70% – 99% del tope (Atención)</span>
                   <div className="w-32 bg-slate-200 h-2 rounded-full overflow-hidden">
                     <div className="bg-amber-500 h-full w-[85%]" />
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-red-700">&ge; 100% del tope (Bloqueo / Superado)</span>
                   <div className="w-32 bg-slate-200 h-2 rounded-full overflow-hidden">
                     <div className="bg-red-600 h-full w-[100%]" />

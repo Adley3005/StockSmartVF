@@ -222,7 +222,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600"
                     title="Limpiar búsqueda"
                   >
                     <X className="w-4 h-4" />
@@ -245,10 +245,10 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
             <div className="pt-2 border-t border-slate-100 space-y-2">
               <div className="flex items-center justify-between px-0.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-black text-slate-800 uppercase tracking-wider">
+                  <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
                     Buscar por Categoría
                   </span>
-                  <span className="text-[11px] text-slate-500 font-medium hidden sm:inline">
+                  <span className="text-xs text-slate-500 font-medium hidden sm:inline">
                     • 1 toque para ver góndola sin escribir
                   </span>
                 </div>
@@ -281,7 +281,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                       <span className="text-lg leading-none">{cat.emoji}</span>
                       <span className="text-xs font-black tracking-tight">{cat.label}</span>
                       <span
-                        className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-full ${
+                        className={`text-xs font-mono font-black px-2 py-0.5 rounded-full ${
                           isSelected
                             ? 'bg-emerald-900 text-white'
                             : 'bg-slate-200/80 text-slate-700'
@@ -308,7 +308,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                     <p className="text-xs sm:text-sm font-black text-emerald-950">
                       Góndola activa: {selectedCategory}
                     </p>
-                    <span className="bg-emerald-200 text-emerald-900 text-[10px] font-mono font-black px-2 py-0.5 rounded-full">
+                    <span className="bg-emerald-200 text-emerald-900 text-xs font-mono font-black px-2 py-0.5 rounded-full">
                       {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'}
                     </span>
                   </div>
@@ -324,7 +324,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                 {searchQuery && (
                   <button
                     onClick={() => setSelectedCategory('todos')}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs transition"
+                    className="min-h-[44px] px-4 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs transition"
                   >
                     Buscar en toda la tienda
                   </button>
@@ -347,7 +347,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   <span>Más Vendidos (Mostrador Rápido)</span>
                 </span>
-                <span className="text-[11px] text-slate-500 font-semibold">1 toque = +1</span>
+                <span className="text-xs text-slate-500 font-semibold">1 toque = +1</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -381,13 +381,13 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
 
                         <div className="flex items-center gap-1">
                           {inCartQty > 0 && (
-                            <span className="bg-emerald-600 text-white text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">
+                            <span className="bg-emerald-600 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">
                               {inCartQty}
                             </span>
                           )}
                           <button
                             onClick={(e) => handleOpenQuantitySelector(e, prod)}
-                            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
+                            className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
                             title="Ingresar cantidad manual"
                           >
                             +
@@ -407,7 +407,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               <span className="text-xs font-black text-slate-700 uppercase tracking-wider">
                 {selectedCategory === 'todos' ? 'Catálogo Completo' : `Productos de ${selectedCategory}`} ({filteredProducts.length})
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 Puntos: <span className="text-emerald-600 font-bold">● OK</span> · <span className="text-amber-600 font-bold">● Bajo</span> · <span className="text-red-600 font-bold">● Agotado</span>
               </span>
             </div>
@@ -448,7 +448,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                             title={`Stock: ${prod.stock} (${stockStatus})`}
                           />
                         </div>
-                        <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">
                           {prod.stock} {prod.unit}s disponibles
                         </p>
                       </div>
@@ -460,13 +460,13 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
 
                         <div className="flex items-center gap-1">
                           {inCartQty > 0 && (
-                            <span className="bg-emerald-600 text-white text-[11px] font-black px-1.5 py-0.5 rounded-full">
+                            <span className="bg-emerald-600 text-white text-xs font-black px-1.5 py-0.5 rounded-full">
                               {inCartQty}
                             </span>
                           )}
                           <button
                             onClick={(e) => handleOpenQuantitySelector(e, prod)}
-                            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
+                            className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold"
                             title="Cambiar cantidad"
                           >
                             +
@@ -494,7 +494,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                 </div>
                 <div>
                   <h2 className="text-sm font-black text-slate-900">Cobro de Mostrador</h2>
-                  <p className="text-[11px] text-slate-500">{cartItemsCount} productos en ticket</p>
+                  <p className="text-xs text-slate-500">{cartItemsCount} productos en ticket</p>
                 </div>
               </div>
 
@@ -523,7 +523,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                       <p className="text-xs font-bold text-slate-900 truncate">
                         {item.product.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 font-mono">
+                      <p className="text-xs text-slate-500 font-mono">
                         {formatCurrency(item.product.price)} c/u
                       </p>
                     </div>
@@ -531,18 +531,20 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
-                        className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                        aria-label="Quitar uno"
+                        className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-5 h-5" aria-hidden="true" />
                       </button>
-                      <span className="w-6 text-center text-xs font-black font-mono">
+                      <span className="w-7 text-center text-base font-black font-mono">
                         {item.quantity}
                       </span>
                       <button
                         onClick={() => addToCart(item.product, 1)}
-                        className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                        aria-label="Agregar uno"
+                        className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-5 h-5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -642,16 +644,18 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
-                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                        aria-label="Quitar uno"
+                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <span className="w-5 text-center font-bold font-mono">{item.quantity}</span>
                     <button
                       onClick={() => addToCart(item.product, 1)}
-                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                        aria-label="Agregar uno"
+                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="w-14 text-right font-black font-mono">
@@ -835,7 +839,7 @@ function renderCheckoutForm(
 
           {/* Denominación rápida de billetes peruanos */}
           <div className="space-y-1">
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-slate-500">
               Billetes y monedas comunes:
             </span>
             <div className="grid grid-cols-4 gap-1.5 text-xs font-bold">
@@ -902,7 +906,7 @@ function renderCheckoutForm(
               </div>
 
               {willExceedLimit && (
-                <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded-xl text-red-900 font-bold flex items-center gap-1.5 text-[11px]">
+                <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded-xl text-red-900 font-bold flex items-center gap-1.5 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 text-red-700" />
                   <span>Atención Don Pepe: Con esta compra superará su tope de {formatCurrency(selectedCustomer.creditLimit)}.</span>
                 </div>
@@ -934,7 +938,7 @@ function renderCheckoutForm(
 
       {/* Deshabilitado por falta de efectivo */}
       {!isExactOrSufficientCash && paymentMethod === 'Efectivo' && (
-        <p className="text-[11px] font-bold text-red-600 text-center">
+        <p className="text-xs font-bold text-red-600 text-center">
           El monto pagado debe ser igual o mayor al total ({formatCurrency(cartTotal)}).
         </p>
       )}

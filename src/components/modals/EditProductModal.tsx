@@ -64,11 +64,11 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
               <h3 className="text-sm font-black text-slate-900">
                 Editar Producto
               </h3>
-              <p className="text-[11px] text-slate-500">Ajustar precio, costo y mínimos</p>
+              <p className="text-xs text-slate-500">Ajustar precio, costo y mínimos</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 rounded-xl" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>

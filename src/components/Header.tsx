@@ -89,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="text-base lg:text-lg font-black tracking-tight text-white leading-none">
                 {currentViewInfo.title}
               </h1>
-              <span className="bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase">
+              <span className="bg-emerald-500/20 text-emerald-400 text-xs font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase">
                 En Vivo
               </span>
             </div>
@@ -124,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
             {pendingSyncCount > 0 && isOnline && (
               <span 
                 onClick={(e) => { e.stopPropagation(); syncOfflineData(); }}
-                className="bg-emerald-500 text-slate-950 px-1.5 py-0.2 rounded-full text-[10px] font-black flex items-center gap-0.5"
+                className="bg-emerald-500 text-slate-950 px-1.5 py-0.2 rounded-full text-xs font-black flex items-center gap-0.5"
                 title="Sincronizar ahora"
               >
                 <RefreshCw className="w-2.5 h-2.5 animate-spin" />
@@ -136,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Shift Button */}
           <button
             onClick={toggleShift}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+            className="hidden sm:flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
             title="Cambiar turno de atención"
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-400" />
@@ -164,8 +164,8 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <div className="px-3 py-2">
                   <p className="font-extrabold text-white text-sm">Don Pepe</p>
-                  <p className="text-slate-400 text-[11px]">Dueño · Turno {shift}</p>
-                  <p className="text-emerald-400 text-[10px] mt-0.5">Plan Bodega Pro (Activo)</p>
+                  <p className="text-slate-400 text-xs">Dueño · Turno {shift}</p>
+                  <p className="text-emerald-400 text-xs mt-0.5">Plan Bodega Pro (Activo)</p>
                 </div>
 
                 <div className="py-1">

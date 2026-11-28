@@ -48,11 +48,11 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
               <h3 className="text-sm font-black text-slate-900">
                 Anotar Vecino en Cuaderno
               </h3>
-              <p className="text-[11px] text-slate-500">Abrir cuenta de fiado con tope</p>
+              <p className="text-xs text-slate-500">Abrir cuenta de fiado con tope</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
+          <button onClick={onClose} aria-label="Cerrar" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -109,7 +109,7 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
               onChange={(e) => setCreditLimit(parseFloat(e.target.value) || 0)}
               className="w-full p-2.5 font-mono font-bold text-center border rounded-xl"
             />
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Si supera este monto, el sistema avisará en rojo para no fiar más.
             </p>
           </div>

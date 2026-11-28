@@ -56,11 +56,11 @@ export const MermaModal: React.FC<MermaModalProps> = ({ product, isOpen, onClose
               <h3 className="text-sm font-black text-slate-900">
                 Reportar Merma / Baja
               </h3>
-              <p className="text-[11px] text-slate-500">Descuenta del stock por daño o vencimiento</p>
+              <p className="text-xs text-slate-500">Descuenta del stock por daño o vencimiento</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>

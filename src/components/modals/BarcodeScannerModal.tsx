@@ -48,7 +48,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
         
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-slate-400 hover:text-white p-1"
+          className="absolute right-2 top-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white"
         >
           <X className="w-5 h-5" />
         </button>
@@ -59,7 +59,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
           </div>
           <div className="text-left">
             <h3 className="text-sm font-black text-white">Escáner de Código de Barras</h3>
-            <p className="text-[11px] text-slate-400">Cámara rápida para mostrador</p>
+            <p className="text-xs text-slate-400">Cámara rápida para mostrador</p>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
         {/* Detected Product Result */}
         {detectedProduct && (
           <div className="bg-slate-800 p-3.5 rounded-2xl border border-slate-700 text-left space-y-1">
-            <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wide">
+            <span className="text-xs font-black text-emerald-400 uppercase tracking-wide">
               Producto Reconocido
             </span>
             <p className="text-sm font-black text-white">{detectedProduct.name}</p>
