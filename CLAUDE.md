@@ -93,7 +93,7 @@ src/
 - **Semáforo:** rojo `#C8372D`, ámbar `#D9A441` y verde `#4C8A4F`, siempre con texto.
 - **Tipografías:** Bricolage Grotesque 800 para títulos, DM Sans para el texto y Caveat solo para acentos tipo nota.
 - **Mascota:** Stocky, un perezoso con polo marrón de StockSmart. Tono cercano, simple y de barrio.
-- ⚠️ La app todavía usa Inter y una paleta verde de la plantilla. Migrar a la marca está en el backlog.
+- La paleta y las fuentes viven en `@theme` (`src/index.css`). Usa los tokens (`bg-ambar`, `text-espresso`, `font-display`, `font-hand`…), no hex sueltos.
 
 ## Datos de demo
 
@@ -109,7 +109,7 @@ src/
 5. ~~**Accesibilidad:** subir textos de 10-12 px y botones de 28 px a los mínimos indicados.~~ ✅ Hecho: `text-xs` = 13 px en `@theme` (index.css), botones de ícono de 44 px.
 6. ~~**Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).~~ ✅ Hecho: `FiadoCustomerPicker` (buscador sin tildes, sin preselección, confirmación al pasar el tope).
 7. ~~**Crear producto nuevo** desde la app (pedido recurrente del feedback).~~ ✅ Hecho: botón "Nuevo producto" en Productos, `NewProductModal` y `addProduct` en el contexto.
-8. **Migrar a la paleta y tipografías de la marca.**
+8. ~~**Migrar a la paleta y tipografías de la marca.**~~ ✅ Hecho: `@theme` en `src/index.css` redefine `slate` (neutros cálidos) y `emerald` (verde del semáforo); tokens `espresso`, `ambar`, `crema`…; CTA en ámbar con texto espresso; fuentes `font-display` y `font-hand`.
 9. **Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.
 10. **Más adelante:** backend con sincronización (Firebase Firestore, con persistencia offline, o Supabase) y escáner real con cámara (`BarcodeDetector` o `@zxing/browser`). Hoy el escáner es simulado.
 

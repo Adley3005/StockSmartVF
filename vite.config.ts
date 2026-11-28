@@ -4,8 +4,8 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-// Color del header actual. Cuando se migre a la paleta de marca (backlog 8), cambiar a Espresso #3B2A1E.
-const THEME_COLOR = '#0F172A';
+// Espresso, el color del header (paleta de marca)
+const THEME_COLOR = '#3B2A1E';
 
 export default defineConfig(() => {
   return {

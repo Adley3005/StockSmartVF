@@ -609,12 +609,12 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
             disabled={cart.length === 0}
             className={`w-full min-h-[54px] px-5 py-3 rounded-2xl shadow-xl flex items-center justify-between font-black text-sm transition-all active:scale-98 ${
               cart.length > 0
-                ? 'bg-emerald-600 text-white shadow-emerald-900/30'
+                ? 'bg-ambar text-espresso shadow-espresso/30'
                 : 'bg-slate-300 text-slate-600 cursor-not-allowed border border-slate-300'
             }`}
           >
             <div className="flex items-center gap-2">
-              <span className="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full font-mono">
+              <span className="bg-espresso/10 text-espresso text-xs px-2 py-0.5 rounded-full font-mono">
                 {cartItemsCount} {cartItemsCount === 1 ? 'prod.' : 'prods.'}
               </span>
               <span className="font-mono text-base">
@@ -888,7 +888,7 @@ function renderCheckoutForm(
         className={`w-full min-h-[50px] font-black text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer ${
           isCartEmpty || !isExactOrSufficientCash || fiadoBlockedReason
             ? 'bg-slate-300 text-slate-600 cursor-not-allowed border border-slate-300'
-            : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-800/20'
+            : 'bg-ambar hover:bg-ambar-hover text-espresso shadow-espresso/20'
         }`}
       >
         <Check className="w-5 h-5" />

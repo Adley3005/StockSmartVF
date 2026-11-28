@@ -105,7 +105,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             >
               <span
                 className={`relative w-16 h-8 rounded-full flex items-center justify-center transition-colors ${
-                  isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-500'
+                  isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-400'
                 }`}
               >
                 {tab.icon}
@@ -144,9 +144,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             tabIndex={0}
             title="Ir al inicio"
           >
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-lg text-white font-black group-hover:scale-105 transition-transform shrink-0">
-              <Store className="w-6 h-6 text-white" />
-            </div>
+            <img src="/logo-toldo.svg" alt="" className="w-11 h-11 rounded-xl shrink-0 group-hover:scale-105 transition-transform" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-black tracking-tight text-white leading-none">
@@ -159,7 +157,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               <p className="text-xs font-bold text-emerald-400 truncate mt-0.5">
                 Minimarket Don Pepe
               </p>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-slate-400 truncate">
                 Lima, Perú · {currentDateFormatted}
               </p>
             </div>
@@ -168,7 +166,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* Menú Principal Section */}
           <div className="space-y-2">
             <div className="px-2 flex items-center justify-between">
-              <span className="text-xs font-black text-slate-500 uppercase tracking-widest">
+              <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                 Menú Principal
               </span>
               <span className="text-xs font-semibold text-emerald-500">
@@ -200,7 +198,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                           {tab.label}
                         </div>
                         <div className={`text-xs truncate leading-tight mt-0.5 ${
-                          isActive ? 'text-emerald-100 font-medium' : 'text-slate-500'
+                          isActive ? 'text-emerald-100 font-medium' : 'text-slate-400'
                         }`}>
                           {tab.subtitle}
                         </div>
@@ -227,7 +225,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* Quick Action Tools in Desktop Sidebar */}
           <div className="pt-3 border-t border-slate-800/80 space-y-2">
             <div className="px-2">
-              <span className="text-xs font-black text-slate-500 uppercase tracking-widest">
+              <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                 Herramientas Rápidas
               </span>
             </div>
@@ -293,7 +291,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <span>{pendingSyncCount} pend.</span>
               </button>
             ) : (
-              <span className="text-xs text-slate-500 font-mono">
+              <span className="text-xs text-slate-400 font-mono">
                 {isOnline ? 'Sincronizado' : `${pendingSyncCount} pendientes`}
               </span>
             )}
@@ -309,10 +307,10 @@ export const Navigation: React.FC<NavigationProps> = ({
               <UserCheck className="w-3.5 h-3.5 text-amber-400" />
               <span>Turno {shift}</span>
             </div>
-            <span className="text-xs text-slate-500 underline">Cambiar</span>
+            <span className="text-xs text-slate-400 underline">Cambiar</span>
           </button>
 
-          <div className="text-xs text-slate-500 text-center pt-1">
+          <div className="text-xs text-slate-400 text-center pt-1">
             <span>StockSmart Bodega · v2.5 Lima</span>
           </div>
         </div>

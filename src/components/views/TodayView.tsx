@@ -23,14 +23,14 @@ export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpe
     <div className="max-w-2xl mx-auto space-y-5 pb-6">
       <button
         onClick={() => setActiveTab('vender')}
-        className="w-full min-h-[80px] rounded-3xl bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-4 flex items-center gap-4 text-left shadow-lg shadow-emerald-900/15 active:scale-[0.99] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        className="w-full min-h-[80px] rounded-3xl bg-ambar hover:bg-ambar-hover text-espresso px-5 py-4 flex items-center gap-4 text-left shadow-lg shadow-espresso/15 active:scale-[0.99] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
       >
-        <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0" aria-hidden="true">
+        <span className="w-12 h-12 rounded-2xl bg-espresso/10 flex items-center justify-center shrink-0" aria-hidden="true">
           <ShoppingCart className="w-7 h-7" />
         </span>
         <span className="flex-1 min-w-0">
           <span className="block text-xl font-black leading-tight">Anotar una venta</span>
-          <span className="block text-[14px] text-emerald-50 mt-0.5">
+          <span className="block text-[14px] text-espresso/80 mt-0.5">
             {cartItemsCount > 0
               ? `Tienes ${cartItemsCount} ${cartItemsCount === 1 ? 'producto' : 'productos'} sin cobrar`
               : 'Al contado, Yape, Plin o fiado'}

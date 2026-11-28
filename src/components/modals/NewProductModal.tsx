@@ -257,7 +257,7 @@ export const NewProductModal: React.FC<NewProductModalProps> = ({ isOpen, onClos
           </button>
           <button
             type="submit"
-            className="min-h-[52px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-base font-black flex items-center justify-center gap-2"
+            className="min-h-[52px] rounded-2xl bg-ambar hover:bg-ambar-hover text-espresso text-base font-black flex items-center justify-center gap-2"
           >
             <Check className="w-5 h-5" aria-hidden="true" />
             Guardar

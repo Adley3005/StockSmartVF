@@ -91,7 +91,7 @@ export const TodayTasks: React.FC<TodayTasksProps> = ({ onOpenSupplierOrder, onO
         <div className="bg-white rounded-3xl p-5 ring-1 ring-slate-200 flex items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-[#4C8A4F] shrink-0" aria-hidden="true" />
           <div>
-            <p className="text-base font-bold text-slate-900">Todo en orden</p>
+            <p className="font-hand text-2xl text-caramelo-texto leading-none">¡Todo en orden!</p>
             <p className="text-[14px] text-slate-600">No hay nada pendiente por ahora.</p>
           </div>
         </div>
