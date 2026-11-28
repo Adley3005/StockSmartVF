@@ -1,7 +1,10 @@
 import { Product, CustomerFiado, SaleTransaction } from '../types';
-import { getTodayISO } from '../utils/helpers';
+import { getTodayISO, addDays } from '../utils/helpers';
 
+// Las fechas de la demo son relativas a hoy: d(-3) = hace 3 días, d(5) = dentro de 5 días.
+// Así la demo siempre muestra la misma mezcla de vencidos, por vencer y vigentes.
 const TODAY = getTodayISO();
+const d = (n: number): string => addDays(TODAY, n);
 
 export const INITIAL_PRODUCTS: Product[] = [
   // --- ABARROTES (14) ---
@@ -14,7 +17,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 0, // Agotado
     minStock: 12,
     unit: 'bolsa',
-    expiryDate: '2027-02-15',
+    expiryDate: d(130),
     barcode: '775012300001',
     isTopSeller: true,
     lots: []
@@ -28,11 +31,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 4, // Bajo (min 10)
     minStock: 10,
     unit: 'bolsa',
-    expiryDate: '2027-06-30',
+    expiryDate: d(265),
     barcode: '775012300002',
     isTopSeller: true,
     lots: [
-      { id: 'prod-02-l1', quantity: 4, expiryDate: '2027-06-30', receivedAt: '2026-09-15' }
+      { id: 'prod-02-l1', quantity: 4, expiryDate: d(265), receivedAt: d(-23) }
     ]
   },
   {
@@ -44,7 +47,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 0, // Agotado
     minStock: 8,
     unit: 'botella',
-    expiryDate: '2027-04-10',
+    expiryDate: d(184),
     barcode: '775012300003',
     isTopSeller: true,
     lots: []
@@ -58,11 +61,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 2, // Bajo (min 10)
     minStock: 10,
     unit: 'bolsa',
-    expiryDate: '2027-03-15',
+    expiryDate: d(158),
     barcode: '775012300004',
     isTopSeller: true,
     lots: [
-      { id: 'prod-04-l1', quantity: 2, expiryDate: '2027-03-15', receivedAt: '2026-09-10' }
+      { id: 'prod-04-l1', quantity: 2, expiryDate: d(158), receivedAt: d(-28) }
     ]
   },
   {
@@ -74,10 +77,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 14,
     minStock: 8,
     unit: 'bolsa',
-    expiryDate: '2027-05-10',
+    expiryDate: d(214),
     barcode: '775012300005',
     lots: [
-      { id: 'prod-05-l1', quantity: 14, expiryDate: '2027-05-10', receivedAt: '2026-09-12' }
+      { id: 'prod-05-l1', quantity: 14, expiryDate: d(214), receivedAt: d(-26) }
     ]
   },
   {
@@ -89,10 +92,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 20,
     minStock: 10,
     unit: 'lata',
-    expiryDate: '2027-11-20',
+    expiryDate: d(408),
     barcode: '775012300006',
     lots: [
-      { id: 'prod-06-l1', quantity: 20, expiryDate: '2027-11-20', receivedAt: '2026-09-01' }
+      { id: 'prod-06-l1', quantity: 20, expiryDate: d(408), receivedAt: d(-37) }
     ]
   },
   {
@@ -104,10 +107,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 16,
     minStock: 8,
     unit: 'lata',
-    expiryDate: '2027-09-12',
+    expiryDate: d(339),
     barcode: '775012300007',
     lots: [
-      { id: 'prod-07-l1', quantity: 16, expiryDate: '2027-09-12', receivedAt: '2026-08-20' }
+      { id: 'prod-07-l1', quantity: 16, expiryDate: d(339), receivedAt: d(-49) }
     ]
   },
   {
@@ -119,10 +122,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 25,
     minStock: 10,
     unit: 'bolsa',
-    expiryDate: '2028-01-01',
+    expiryDate: d(450),
     barcode: '775012300008',
     lots: [
-      { id: 'prod-08-l1', quantity: 25, expiryDate: '2028-01-01', receivedAt: '2026-07-10' }
+      { id: 'prod-08-l1', quantity: 25, expiryDate: d(450), receivedAt: d(-90) }
     ]
   },
   {
@@ -134,10 +137,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 15,
     minStock: 8,
     unit: 'bolsa',
-    expiryDate: '2027-03-01',
+    expiryDate: d(144),
     barcode: '775012300009',
     lots: [
-      { id: 'prod-09-l1', quantity: 15, expiryDate: '2027-03-01', receivedAt: '2026-08-15' }
+      { id: 'prod-09-l1', quantity: 15, expiryDate: d(144), receivedAt: d(-54) }
     ]
   },
   {
@@ -149,10 +152,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 12,
     minStock: 6,
     unit: 'bolsa',
-    expiryDate: '2027-04-18',
+    expiryDate: d(192),
     barcode: '775012300010',
     lots: [
-      { id: 'prod-10-l1', quantity: 12, expiryDate: '2027-04-18', receivedAt: '2026-08-20' }
+      { id: 'prod-10-l1', quantity: 12, expiryDate: d(192), receivedAt: d(-49) }
     ]
   },
   {
@@ -164,10 +167,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 10,
     minStock: 6,
     unit: 'bolsa',
-    expiryDate: '2027-07-22',
+    expiryDate: d(287),
     barcode: '775012300011',
     lots: [
-      { id: 'prod-11-l1', quantity: 10, expiryDate: '2027-07-22', receivedAt: '2026-08-01' }
+      { id: 'prod-11-l1', quantity: 10, expiryDate: d(287), receivedAt: d(-68) }
     ]
   },
   {
@@ -179,10 +182,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 18,
     minStock: 10,
     unit: 'bolsa',
-    expiryDate: '2027-02-28',
+    expiryDate: d(143),
     barcode: '775012300012',
     lots: [
-      { id: 'prod-12-l1', quantity: 18, expiryDate: '2027-02-28', receivedAt: '2026-08-10' }
+      { id: 'prod-12-l1', quantity: 18, expiryDate: d(143), receivedAt: d(-59) }
     ]
   },
   {
@@ -194,10 +197,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 14,
     minStock: 6,
     unit: 'botella',
-    expiryDate: '2027-10-15',
+    expiryDate: d(372),
     barcode: '775012300013',
     lots: [
-      { id: 'prod-13-l1', quantity: 14, expiryDate: '2027-10-15', receivedAt: '2026-09-01' }
+      { id: 'prod-13-l1', quantity: 14, expiryDate: d(372), receivedAt: d(-37) }
     ]
   },
   {
@@ -209,11 +212,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 18,
     minStock: 8,
     unit: 'kg',
-    expiryDate: '2026-10-28',
+    expiryDate: d(20),
     barcode: '775012300014',
     isTopSeller: true,
     lots: [
-      { id: 'prod-14-l1', quantity: 18, expiryDate: '2026-10-28', receivedAt: '2026-10-02' }
+      { id: 'prod-14-l1', quantity: 18, expiryDate: d(20), receivedAt: d(-6) }
     ]
   },
 
@@ -227,11 +230,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 3, // Bajo (min 16)
     minStock: 16,
     unit: 'lata',
-    expiryDate: '2027-05-20',
+    expiryDate: d(224),
     barcode: '775012300015',
     isTopSeller: true,
     lots: [
-      { id: 'prod-15-l1', quantity: 3, expiryDate: '2027-05-20', receivedAt: '2026-09-01' }
+      { id: 'prod-15-l1', quantity: 3, expiryDate: d(224), receivedAt: d(-37) }
     ]
   },
   {
@@ -243,10 +246,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 12,
     minStock: 8,
     unit: 'lata',
-    expiryDate: '2027-06-15',
+    expiryDate: d(250),
     barcode: '775012300016',
     lots: [
-      { id: 'prod-16-l1', quantity: 12, expiryDate: '2027-06-15', receivedAt: '2026-09-05' }
+      { id: 'prod-16-l1', quantity: 12, expiryDate: d(250), receivedAt: d(-33) }
     ]
   },
   {
@@ -258,10 +261,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 4, // OK de stock pero Vencido hace 18 días
     minStock: 3,
     unit: 'botella',
-    expiryDate: '2026-09-20', // Vencido
+    expiryDate: d(-18), // Vencido
     barcode: '775012300017',
     lots: [
-      { id: 'prod-17-l1', quantity: 4, expiryDate: '2026-09-20', receivedAt: '2026-08-20' }
+      { id: 'prod-17-l1', quantity: 4, expiryDate: d(-18), receivedAt: d(-49) }
     ]
   },
   {
@@ -273,10 +276,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 6, // OK de stock, Por vencer en 3 días
     minStock: 4,
     unit: 'botella',
-    expiryDate: '2026-10-11',
+    expiryDate: d(3),
     barcode: '775012300018',
     lots: [
-      { id: 'prod-18-l1', quantity: 6, expiryDate: '2026-10-11', receivedAt: '2026-09-10' }
+      { id: 'prod-18-l1', quantity: 6, expiryDate: d(3), receivedAt: d(-28) }
     ]
   },
   {
@@ -288,10 +291,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 1, // Bajo Y por vencer
     minStock: 4,
     unit: 'bolsa',
-    expiryDate: '2026-10-13',
+    expiryDate: d(5),
     barcode: '775012300019',
     lots: [
-      { id: 'prod-19-l1', quantity: 1, expiryDate: '2026-10-13', receivedAt: '2026-08-20' }
+      { id: 'prod-19-l1', quantity: 1, expiryDate: d(5), receivedAt: d(-49) }
     ]
   },
   {
@@ -303,10 +306,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 9,
     minStock: 4,
     unit: 'bolsa',
-    expiryDate: '2026-11-30',
+    expiryDate: d(53),
     barcode: '775012300020',
     lots: [
-      { id: 'prod-20-l1', quantity: 9, expiryDate: '2026-11-30', receivedAt: '2026-09-12' }
+      { id: 'prod-20-l1', quantity: 9, expiryDate: d(53), receivedAt: d(-26) }
     ]
   },
   {
@@ -318,10 +321,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 3, // OK stock, Por vencer en 2 días
     minStock: 2,
     unit: 'bolsa',
-    expiryDate: '2026-10-10',
+    expiryDate: d(2),
     barcode: '775012300021',
     lots: [
-      { id: 'prod-21-l1', quantity: 3, expiryDate: '2026-10-10', receivedAt: '2026-10-01' }
+      { id: 'prod-21-l1', quantity: 3, expiryDate: d(2), receivedAt: d(-7) }
     ]
   },
   {
@@ -333,10 +336,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 5, // OK stock, Por vencer en 6 días
     minStock: 3,
     unit: 'paquete',
-    expiryDate: '2026-10-14',
+    expiryDate: d(6),
     barcode: '775012300022',
     lots: [
-      { id: 'prod-22-l1', quantity: 5, expiryDate: '2026-10-14', receivedAt: '2026-09-25' }
+      { id: 'prod-22-l1', quantity: 5, expiryDate: d(6), receivedAt: d(-13) }
     ]
   },
 
@@ -350,11 +353,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 5, // Bajo (min 18)
     minStock: 18,
     unit: 'botella',
-    expiryDate: '2026-12-20',
+    expiryDate: d(73),
     barcode: '775012300023',
     isTopSeller: true,
     lots: [
-      { id: 'prod-23-l1', quantity: 5, expiryDate: '2026-12-20', receivedAt: '2026-09-10' }
+      { id: 'prod-23-l1', quantity: 5, expiryDate: d(73), receivedAt: d(-28) }
     ]
   },
   {
@@ -366,10 +369,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 14,
     minStock: 12,
     unit: 'botella',
-    expiryDate: '2026-12-24',
+    expiryDate: d(77),
     barcode: '775012300024',
     lots: [
-      { id: 'prod-24-l1', quantity: 14, expiryDate: '2026-12-24', receivedAt: '2026-09-15' }
+      { id: 'prod-24-l1', quantity: 14, expiryDate: d(77), receivedAt: d(-23) }
     ]
   },
   {
@@ -381,10 +384,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 8,
     minStock: 6,
     unit: 'botella',
-    expiryDate: '2027-01-15',
+    expiryDate: d(99),
     barcode: '775012300025',
     lots: [
-      { id: 'prod-25-l1', quantity: 8, expiryDate: '2027-01-15', receivedAt: '2026-09-18' }
+      { id: 'prod-25-l1', quantity: 8, expiryDate: d(99), receivedAt: d(-20) }
     ]
   },
   {
@@ -396,10 +399,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 7,
     minStock: 6,
     unit: 'botella',
-    expiryDate: '2027-01-20',
+    expiryDate: d(104),
     barcode: '775012300026',
     lots: [
-      { id: 'prod-26-l1', quantity: 7, expiryDate: '2027-01-20', receivedAt: '2026-09-18' }
+      { id: 'prod-26-l1', quantity: 7, expiryDate: d(104), receivedAt: d(-20) }
     ]
   },
   {
@@ -411,10 +414,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 24,
     minStock: 12,
     unit: 'botella',
-    expiryDate: '2027-06-10',
+    expiryDate: d(245),
     barcode: '775012300027',
     lots: [
-      { id: 'prod-27-l1', quantity: 24, expiryDate: '2027-06-10', receivedAt: '2026-09-20' }
+      { id: 'prod-27-l1', quantity: 24, expiryDate: d(245), receivedAt: d(-18) }
     ]
   },
   {
@@ -426,10 +429,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 15,
     minStock: 8,
     unit: 'botella',
-    expiryDate: '2027-06-12',
+    expiryDate: d(247),
     barcode: '775012300028',
     lots: [
-      { id: 'prod-28-l1', quantity: 15, expiryDate: '2027-06-12', receivedAt: '2026-09-20' }
+      { id: 'prod-28-l1', quantity: 15, expiryDate: d(247), receivedAt: d(-18) }
     ]
   },
   {
@@ -441,10 +444,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 20,
     minStock: 10,
     unit: 'botella',
-    expiryDate: '2027-05-18',
+    expiryDate: d(222),
     barcode: '775012300029',
     lots: [
-      { id: 'prod-29-l1', quantity: 20, expiryDate: '2027-05-18', receivedAt: '2026-09-15' }
+      { id: 'prod-29-l1', quantity: 20, expiryDate: d(222), receivedAt: d(-23) }
     ]
   },
   {
@@ -456,10 +459,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 18,
     minStock: 12,
     unit: 'lata',
-    expiryDate: '2027-03-30',
+    expiryDate: d(173),
     barcode: '775012300030',
     lots: [
-      { id: 'prod-30-l1', quantity: 18, expiryDate: '2027-03-30', receivedAt: '2026-09-01' }
+      { id: 'prod-30-l1', quantity: 18, expiryDate: d(173), receivedAt: d(-37) }
     ]
   },
   {
@@ -471,10 +474,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 16,
     minStock: 12,
     unit: 'lata',
-    expiryDate: '2027-04-05',
+    expiryDate: d(179),
     barcode: '775012300031',
     lots: [
-      { id: 'prod-31-l1', quantity: 16, expiryDate: '2027-04-05', receivedAt: '2026-09-01' }
+      { id: 'prod-31-l1', quantity: 16, expiryDate: d(179), receivedAt: d(-37) }
     ]
   },
   {
@@ -486,10 +489,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 12,
     minStock: 6,
     unit: 'botella',
-    expiryDate: '2027-02-14',
+    expiryDate: d(129),
     barcode: '775012300032',
     lots: [
-      { id: 'prod-32-l1', quantity: 12, expiryDate: '2027-02-14', receivedAt: '2026-09-10' }
+      { id: 'prod-32-l1', quantity: 12, expiryDate: d(129), receivedAt: d(-28) }
     ]
   },
 
@@ -503,10 +506,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 2, // OK stock, Vencido hace 4 días
     minStock: 2,
     unit: 'bolsa',
-    expiryDate: '2026-10-04', // Vencido
+    expiryDate: d(-4), // Vencido
     barcode: '775012300033',
     lots: [
-      { id: 'prod-33-l1', quantity: 2, expiryDate: '2026-10-04', receivedAt: '2026-09-25' }
+      { id: 'prod-33-l1', quantity: 2, expiryDate: d(-4), receivedAt: d(-13) }
     ]
   },
   {
@@ -518,11 +521,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 15,
     minStock: 6,
     unit: 'bolsa',
-    expiryDate: '2026-10-09',
+    expiryDate: d(1),
     barcode: '775012300034',
     isTopSeller: true,
     lots: [
-      { id: 'prod-34-l1', quantity: 15, expiryDate: '2026-10-09', receivedAt: '2026-10-08' }
+      { id: 'prod-34-l1', quantity: 15, expiryDate: d(1), receivedAt: d(0) }
     ]
   },
   {
@@ -534,10 +537,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 22,
     minStock: 10,
     unit: 'paquete',
-    expiryDate: '2027-04-12',
+    expiryDate: d(186),
     barcode: '775012300035',
     lots: [
-      { id: 'prod-35-l1', quantity: 22, expiryDate: '2027-04-12', receivedAt: '2026-09-01' }
+      { id: 'prod-35-l1', quantity: 22, expiryDate: d(186), receivedAt: d(-37) }
     ]
   },
   {
@@ -549,10 +552,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 30,
     minStock: 12,
     unit: 'paquete',
-    expiryDate: '2027-05-01',
+    expiryDate: d(205),
     barcode: '775012300036',
     lots: [
-      { id: 'prod-36-l1', quantity: 30, expiryDate: '2027-05-01', receivedAt: '2026-09-05' }
+      { id: 'prod-36-l1', quantity: 30, expiryDate: d(205), receivedAt: d(-33) }
     ]
   },
   {
@@ -564,10 +567,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 25,
     minStock: 12,
     unit: 'paquete',
-    expiryDate: '2027-06-15',
+    expiryDate: d(250),
     barcode: '775012300037',
     lots: [
-      { id: 'prod-37-l1', quantity: 25, expiryDate: '2027-06-15', receivedAt: '2026-09-10' }
+      { id: 'prod-37-l1', quantity: 25, expiryDate: d(250), receivedAt: d(-28) }
     ]
   },
   {
@@ -579,7 +582,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 0, // Agotado
     minStock: 15,
     unit: 'paquete',
-    expiryDate: '2026-12-01',
+    expiryDate: d(54),
     barcode: '775012300038',
     lots: []
   },
@@ -592,10 +595,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 18,
     minStock: 10,
     unit: 'bolsa',
-    expiryDate: '2027-01-20',
+    expiryDate: d(104),
     barcode: '775012300039',
     lots: [
-      { id: 'prod-39-l1', quantity: 18, expiryDate: '2027-01-20', receivedAt: '2026-09-15' }
+      { id: 'prod-39-l1', quantity: 18, expiryDate: d(104), receivedAt: d(-23) }
     ]
   },
   {
@@ -607,10 +610,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 16,
     minStock: 8,
     unit: 'bolsa',
-    expiryDate: '2027-02-18',
+    expiryDate: d(133),
     barcode: '775012300040',
     lots: [
-      { id: 'prod-40-l1', quantity: 16, expiryDate: '2027-02-18', receivedAt: '2026-09-15' }
+      { id: 'prod-40-l1', quantity: 16, expiryDate: d(133), receivedAt: d(-23) }
     ]
   },
   {
@@ -622,10 +625,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 20,
     minStock: 10,
     unit: 'paquete',
-    expiryDate: '2027-04-20',
+    expiryDate: d(194),
     barcode: '775012300041',
     lots: [
-      { id: 'prod-41-l1', quantity: 20, expiryDate: '2027-04-20', receivedAt: '2026-09-12' }
+      { id: 'prod-41-l1', quantity: 20, expiryDate: d(194), receivedAt: d(-26) }
     ]
   },
   {
@@ -637,10 +640,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 10,
     minStock: 5,
     unit: 'bolsa',
-    expiryDate: '2027-08-10',
+    expiryDate: d(306),
     barcode: '775012300042',
     lots: [
-      { id: 'prod-42-l1', quantity: 10, expiryDate: '2027-08-10', receivedAt: '2026-09-01' }
+      { id: 'prod-42-l1', quantity: 10, expiryDate: d(306), receivedAt: d(-37) }
     ]
   },
 
@@ -654,10 +657,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 11,
     minStock: 6,
     unit: 'bolsa',
-    expiryDate: '2028-02-01',
+    expiryDate: d(481),
     barcode: '775012300043',
     lots: [
-      { id: 'prod-43-l1', quantity: 11, expiryDate: '2028-02-01', receivedAt: '2026-08-01' }
+      { id: 'prod-43-l1', quantity: 11, expiryDate: d(481), receivedAt: d(-68) }
     ]
   },
   {
@@ -669,10 +672,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 14,
     minStock: 6,
     unit: 'lata',
-    expiryDate: '2028-05-10',
+    expiryDate: d(580),
     barcode: '775012300044',
     lots: [
-      { id: 'prod-44-l1', quantity: 14, expiryDate: '2028-05-10', receivedAt: '2026-08-10' }
+      { id: 'prod-44-l1', quantity: 14, expiryDate: d(580), receivedAt: d(-59) }
     ]
   },
   {
@@ -684,10 +687,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 12,
     minStock: 6,
     unit: 'botella',
-    expiryDate: '2028-04-15',
+    expiryDate: d(555),
     barcode: '775012300045',
     lots: [
-      { id: 'prod-45-l1', quantity: 12, expiryDate: '2028-04-15', receivedAt: '2026-08-15' }
+      { id: 'prod-45-l1', quantity: 12, expiryDate: d(555), receivedAt: d(-54) }
     ]
   },
   {
@@ -699,10 +702,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 15,
     minStock: 8,
     unit: 'paquete',
-    expiryDate: '2028-06-01',
+    expiryDate: d(602),
     barcode: '775012300046',
     lots: [
-      { id: 'prod-46-l1', quantity: 15, expiryDate: '2028-06-01', receivedAt: '2026-08-15' }
+      { id: 'prod-46-l1', quantity: 15, expiryDate: d(602), receivedAt: d(-54) }
     ]
   },
   {
@@ -714,10 +717,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 16,
     minStock: 8,
     unit: 'paquete',
-    expiryDate: '2029-01-01',
+    expiryDate: d(816),
     barcode: '775012300047',
     lots: [
-      { id: 'prod-47-l1', quantity: 16, expiryDate: '2029-01-01', receivedAt: '2026-09-01' }
+      { id: 'prod-47-l1', quantity: 16, expiryDate: d(816), receivedAt: d(-37) }
     ]
   },
   {
@@ -729,10 +732,10 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 10,
     minStock: 5,
     unit: 'paquete',
-    expiryDate: '2029-01-01',
+    expiryDate: d(816),
     barcode: '775012300048',
     lots: [
-      { id: 'prod-48-l1', quantity: 10, expiryDate: '2029-01-01', receivedAt: '2026-09-01' }
+      { id: 'prod-48-l1', quantity: 10, expiryDate: d(816), receivedAt: d(-37) }
     ]
   }
 ];
@@ -747,10 +750,10 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
     creditLimit: 100.00, // Supera tope (ROJO)
     lastPaymentDaysAgo: 12,
     movements: [
-      { id: 'm-1', date: '2026-10-06', description: 'Compra mostrador (Aceite, Arroz, Leche)', amount: 35.50, ticketNumber: 'TK-0018' },
-      { id: 'm-2', date: '2026-09-26', description: 'Abono en efectivo', amount: -20.00, method: 'Efectivo' },
-      { id: 'm-3', date: '2026-09-24', description: 'Compra mostrador (Huevos, Gaseosa)', amount: 45.00, ticketNumber: 'TK-0012' },
-      { id: 'm-4', date: '2026-09-18', description: 'Saldo anterior acumulado', amount: 75.00 }
+      { id: 'm-1', date: d(-2), description: 'Compra mostrador (Aceite, Arroz, Leche)', amount: 35.50, ticketNumber: 'TK-0018' },
+      { id: 'm-2', date: d(-12), description: 'Abono en efectivo', amount: -20.00, method: 'Efectivo' },
+      { id: 'm-3', date: d(-14), description: 'Compra mostrador (Huevos, Gaseosa)', amount: 45.00, ticketNumber: 'TK-0012' },
+      { id: 'm-4', date: d(-20), description: 'Saldo anterior acumulado', amount: 75.00 }
     ]
   },
   {
@@ -762,9 +765,9 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
     creditLimit: 120.00, // Supera tope (ROJO)
     lastPaymentDaysAgo: 18,
     movements: [
-      { id: 'm-8', date: '2026-10-01', description: 'Gaseosas y Cervezas fin de semana', amount: 55.00, ticketNumber: 'TK-0015' },
-      { id: 'm-9', date: '2026-09-20', description: 'Abono Yape', amount: -30.00, method: 'Yape' },
-      { id: 'm-10', date: '2026-09-15', description: 'Abarrotes semanales', amount: 100.00, ticketNumber: 'TK-0008' }
+      { id: 'm-8', date: d(-7), description: 'Gaseosas y Cervezas fin de semana', amount: 55.00, ticketNumber: 'TK-0015' },
+      { id: 'm-9', date: d(-18), description: 'Abono Yape', amount: -30.00, method: 'Yape' },
+      { id: 'm-10', date: d(-23), description: 'Abarrotes semanales', amount: 100.00, ticketNumber: 'TK-0008' }
     ]
   },
   {
@@ -776,9 +779,9 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
     creditLimit: 100.00, // 88% del tope (ÁMBAR)
     lastPaymentDaysAgo: 6,
     movements: [
-      { id: 'm-5', date: '2026-10-02', description: 'Abono recibido (Yape)', amount: -30.00, method: 'Yape' },
-      { id: 'm-6', date: '2026-09-29', description: 'Compra mostrador (Atún, Fideos)', amount: 28.00, ticketNumber: 'TK-0014' },
-      { id: 'm-7', date: '2026-09-20', description: 'Saldo anterior', amount: 90.00 }
+      { id: 'm-5', date: d(-6), description: 'Abono recibido (Yape)', amount: -30.00, method: 'Yape' },
+      { id: 'm-6', date: d(-9), description: 'Compra mostrador (Atún, Fideos)', amount: 28.00, ticketNumber: 'TK-0014' },
+      { id: 'm-7', date: d(-18), description: 'Saldo anterior', amount: 90.00 }
     ]
   },
   {
@@ -790,9 +793,9 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
     creditLimit: 100.00, // 62% del tope (VERDE)
     lastPaymentDaysAgo: 4,
     movements: [
-      { id: 'm-11', date: '2026-10-04', description: 'Abono recibido en efectivo', amount: -25.00, method: 'Efectivo' },
-      { id: 'm-12', date: '2026-10-02', description: 'Galletas y Leches para refrigerio', amount: 37.00, ticketNumber: 'TK-0016' },
-      { id: 'm-13', date: '2026-09-28', description: 'Abarrotes', amount: 50.00 }
+      { id: 'm-11', date: d(-4), description: 'Abono recibido en efectivo', amount: -25.00, method: 'Efectivo' },
+      { id: 'm-12', date: d(-6), description: 'Galletas y Leches para refrigerio', amount: 37.00, ticketNumber: 'TK-0016' },
+      { id: 'm-13', date: d(-10), description: 'Abarrotes', amount: 50.00 }
     ]
   },
   {
@@ -804,9 +807,9 @@ export const INITIAL_CUSTOMERS: CustomerFiado[] = [
     creditLimit: 120.00, // 37.5% del tope (VERDE)
     lastPaymentDaysAgo: 2,
     movements: [
-      { id: 'm-14', date: '2026-10-06', description: 'Abono recibido (Plin)', amount: -40.00, method: 'Plin' },
-      { id: 'm-15', date: '2026-10-05', description: 'Compra mostrador (Detergente, Arroz)', amount: 25.00, ticketNumber: 'TK-0017' },
-      { id: 'm-16', date: '2026-09-25', description: 'Saldo inicial', amount: 60.00 }
+      { id: 'm-14', date: d(-2), description: 'Abono recibido (Plin)', amount: -40.00, method: 'Plin' },
+      { id: 'm-15', date: d(-3), description: 'Compra mostrador (Detergente, Arroz)', amount: 25.00, ticketNumber: 'TK-0017' },
+      { id: 'm-16', date: d(-13), description: 'Saldo inicial', amount: 60.00 }
     ]
   }
 ];

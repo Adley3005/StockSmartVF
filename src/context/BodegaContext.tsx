@@ -615,7 +615,7 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         };
 
         const existingLots = p.lots || [
-          { id: `${p.id}-init`, quantity: p.stock, expiryDate: p.expiryDate, receivedAt: '2026-09-01' }
+          { id: `${p.id}-init`, quantity: p.stock, expiryDate: p.expiryDate, receivedAt: getTodayISO() }
         ];
 
         const updatedLots = [...existingLots, newLot];

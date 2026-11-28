@@ -9,8 +9,15 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialTab = 'settings' }) => {
-  const { shift, cashier, toggleShift, showToast } = useBodega();
+  const { shift, cashier, toggleShift, showToast, resetToDemoData } = useBodega();
   const [activeSubTab, setActiveSubTab] = React.useState<'settings' | 'plans'>(initialTab);
+  const [confirmingReset, setConfirmingReset] = React.useState(false);
+
+  const handleConfirmReset = () => {
+    resetToDemoData();
+    setConfirmingReset(false);
+    onClose();
+  };
 
   React.useEffect(() => {
     setActiveSubTab(initialTab);
@@ -91,6 +98,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
               <p className="text-slate-600 text-[11px]">
                 Tu información se almacena de forma segura en la memoria de este celular. No necesitas wifi para seguir cobrando en la bodega.
               </p>
+            </div>
+
+            {/* Restablecer demo: acción destructiva, va al final y pide confirmación */}
+            <div className="p-3 bg-red-50 rounded-2xl border border-red-200 space-y-2">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Restablecer datos de demo</p>
+                <p className="text-[13px] text-slate-600 mt-0.5">
+                  Borra tus ventas, fiados y cambios de stock, y vuelve a cargar los productos de ejemplo con fechas de hoy.
+                </p>
+              </div>
+
+              {confirmingReset ? (
+                <div className="space-y-2">
+                  <p className="text-[13px] font-bold text-red-800">¿Seguro? Esto no se puede deshacer.</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setConfirmingReset(false)}
+                      className="flex-1 min-h-[44px] bg-white border border-slate-300 text-slate-800 font-bold text-sm rounded-xl"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      onClick={handleConfirmReset}
+                      className="flex-1 min-h-[44px] bg-[#C8372D] text-white font-bold text-sm rounded-xl active:scale-95 transition"
+                    >
+                      Sí, borrar todo
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmingReset(true)}
+                  className="w-full min-h-[44px] bg-white border border-red-300 text-red-800 font-bold text-sm rounded-xl active:scale-95 transition"
+                >
+                  Restablecer datos de demo
+                </button>
+              )}
             </div>
           </div>
         ) : (
