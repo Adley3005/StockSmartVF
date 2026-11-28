@@ -51,7 +51,7 @@ export const ProductRow: React.FC<ProductRowProps> = ({
   const stockTone =
     stock === 'Agotado' ? 'bg-red-100 text-red-800' : stock === 'Bajo' ? 'bg-amber-100 text-amber-900' : '';
   const expiryTone =
-    expiry.status === 'Vencido' ? 'bg-red-600 text-white' : expiry.status === 'Por vencer' ? 'bg-amber-100 text-amber-900' : '';
+    product.stock <= 0 ? '' : expiry.status === 'Vencido' ? 'bg-red-600 text-white' : expiry.status === 'Por vencer' ? 'bg-amber-100 text-amber-900' : '';
 
   return (
     <li

@@ -63,7 +63,7 @@ export type SyncedData = Omit<BodegaData, 'schema'>;
 
 /** Cuántas operaciones de escritura implica pasar de `prev` a `next` (0 = nada que hacer). */
 export function countChanges(prev: SyncedData, next: SyncedData): number {
-  let n = prev.ticketCounter !== next.ticketCounter ? 1 : 0;
+  let n = prev.ticketCounter !== next.ticketCounter || stableStringify(prev.profile) !== stableStringify(next.profile) ? 1 : 0;
   for (const name of COLLECTIONS) {
     const d = diffById<WithId>(prev[name] as WithId[], next[name] as WithId[]);
     n += d.upserts.length + d.deletes.length;
@@ -79,8 +79,11 @@ export async function writeChanges(db: Firestore, uid: string, prev: SyncedData,
   const ops: ((b: ReturnType<typeof writeBatch>) => void)[] = [];
   const root = doc(db, 'bodegas', uid);
 
-  if (prev.ticketCounter !== next.ticketCounter) {
-    ops.push((b) => b.set(root, { schema: SCHEMA_VERSION, ticketCounter: next.ticketCounter }, { merge: true }));
+  const profileChanged = stableStringify(prev.profile) !== stableStringify(next.profile);
+  if (prev.ticketCounter !== next.ticketCounter || profileChanged) {
+    const rootData: DocumentData = { schema: SCHEMA_VERSION, ticketCounter: next.ticketCounter };
+    if (next.profile) rootData.profile = plain(next.profile);
+    ops.push((b) => b.set(root, rootData, { merge: true }));
   }
   for (const name of COLLECTIONS) {
     const { upserts, deletes } = diffById<WithId>(prev[name] as WithId[], next[name] as WithId[]);
@@ -127,7 +130,8 @@ export function subscribeBodega(
         customers: state.customers ?? [],
         sales: (state.sales ?? []).sort((a, b) => b.timestamp.localeCompare(a.timestamp)),
         stockAdjustments: (state.stockAdjustments ?? []).sort((a, b) => b.timestamp.localeCompare(a.timestamp)),
-        ticketCounter: state.ticketCounter ?? 0
+        ticketCounter: state.ticketCounter ?? 0,
+        profile: state.profile
       },
       { exists: rootExists, fromCache }
     );
@@ -136,10 +140,14 @@ export function subscribeBodega(
   const unsubs: Unsubscribe[] = [
     onSnapshot(
       root,
+      // Sin esto, si la caché ya "sabía" que la bodega no existe, Firestore no avisa cuando el
+      // servidor lo confirma (el dato no cambia, solo su origen) y el registro nunca empezaría.
+      { includeMetadataChanges: true },
       (snap) => {
         rootExists = snap.exists();
         fromCache = snap.metadata.fromCache;
         state.ticketCounter = (snap.data()?.ticketCounter as number | undefined) ?? 0;
+        state.profile = snap.data()?.profile as SyncedData['profile'];
         ready.add('root');
         emit();
       },

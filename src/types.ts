@@ -104,3 +104,15 @@ export interface SystemStatus {
   cashierName: string;
   currentDateFormatted: string;
 }
+
+/**
+ * Perfil de la bodega, completado en el registro (y editable en Ajustes).
+ * Se guarda en el documento principal de la bodega.
+ */
+export interface BodegaProfile {
+  ownerName: string;
+  bodegaName: string;
+  /** Formas de pago que acepta. Efectivo siempre está; si no incluye 'Fiado', se oculta el cuaderno. */
+  paymentMethods: PaymentMethod[];
+  createdAt: string;
+}

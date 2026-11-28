@@ -241,8 +241,8 @@ const BodegaApp: React.FC = () => {
 export default function App() {
   return (
     <AuthGate>
-      {(uid) => (
-        <BodegaProvider uid={uid}>
+      {(uid, displayName) => (
+        <BodegaProvider uid={uid} ownerHint={displayName}>
           <BodegaApp />
         </BodegaProvider>
       )}

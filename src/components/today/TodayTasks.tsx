@@ -32,7 +32,7 @@ const listNames = (names: string[], max = 2): string => {
 export const TodayTasks: React.FC<TodayTasksProps> = ({ onOpenSupplierOrder, onOpenRetireModal }) => {
   const { products, customers, setActiveTab, setInventoryFilterInitial } = useBodega();
 
-  const expired = products.filter((p) => getExpiryDetails(p).status === 'Vencido');
+  const expired = products.filter((p) => p.stock > 0 && getExpiryDetails(p).status === 'Vencido');
   const toRestock = products.filter((p) => getStockStatus(p) !== 'OK');
   const overLimit = customers.filter((c) => c.balance > c.creditLimit);
 

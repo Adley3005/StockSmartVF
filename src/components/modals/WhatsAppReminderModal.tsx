@@ -15,13 +15,13 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
   isOpen,
   onClose
 }) => {
-  const { showToast } = useBodega();
+  const { showToast, profile } = useBodega();
   const [copied, setCopied] = useState(false);
 
   if (!isOpen || !customer) return null;
 
   // Friendly Peruvian bodega reminder message
-  const reminderMessage = `Hola ${customer.name}, ¿cómo está? Le saluda Don Pepe del Minimarket. Le escribo cordialmente para compartirle su saldo en el cuaderno de fiados al día de hoy: *${formatCurrency(customer.balance)}*. Si puede pasar a dejar un abono cuando le sea posible, se lo agradeceré mucho vecina(o). ¡Que tenga un bendecido día! 😊🛒`;
+  const reminderMessage = `Hola ${customer.name}, ¿cómo está? Le saluda ${profile.ownerName} de ${profile.bodegaName}. Le escribo cordialmente para compartirle su saldo en el cuaderno de fiados al día de hoy: *${formatCurrency(customer.balance)}*. Si puede pasar a dejar un abono cuando le sea posible, se lo agradeceré mucho vecina(o). ¡Que tenga un bendecido día! 😊🛒`;
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(reminderMessage);

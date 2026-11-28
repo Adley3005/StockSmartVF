@@ -20,7 +20,7 @@ export const useAuth = () => useContext(AuthContext);
  * - Sin Firebase configurado → la app funciona solo con los datos del equipo.
  * - Con Firebase → pide iniciar sesión; la sesión se recuerda (también sin internet).
  */
-export const AuthGate: React.FC<{ children: (uid: string | undefined) => React.ReactNode }> = ({ children }) => {
+export const AuthGate: React.FC<{ children: (uid: string | undefined, displayName?: string) => React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(isFirebaseConfigured);
 
@@ -46,7 +46,7 @@ export const AuthGate: React.FC<{ children: (uid: string | undefined) => React.R
   return (
     <AuthContext.Provider value={{ user, cloud: true, signOut: () => fbSignOut(auth!) }}>
       {/* key: al cambiar de cuenta se arma todo de nuevo, sin mezclar datos */}
-      <React.Fragment key={user.uid}>{children(user.uid)}</React.Fragment>
+      <React.Fragment key={user.uid}>{children(user.uid, user.displayName ?? undefined)}</React.Fragment>
     </AuthContext.Provider>
   );
 };

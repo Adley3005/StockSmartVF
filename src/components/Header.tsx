@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useBodega } from '../context/BodegaContext';
 import { useAuth } from '../auth/AuthGate';
+import { firstName, initialsOf } from '../domain/profile';
 import { 
   Store, 
   Wifi, 
@@ -30,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { 
     isOnline, 
     shift, 
-    cashier, 
+    profile,
     toggleShift, 
     currentDateFormatted,
     activeTab,
@@ -74,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Ir a Hoy"
         >
           <span className="block text-lg font-black tracking-tight text-white leading-tight truncate">
-            Hola, Don Pepe
+            Hola, {firstName(profile.ownerName)}
           </span>
           <span className="block text-[13px] text-slate-300 truncate">{currentDateFormatted}</span>
         </button>
@@ -128,10 +129,10 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 p-1 sm:px-2 sm:py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition"
-              aria-label="Menú de Don Pepe"
+              aria-label={`Menú de ${profile.ownerName}`}
             >
               <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs shadow-sm">
-                DP
+                {initialsOf(profile.ownerName)}
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
             </button>
@@ -143,8 +144,8 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setIsMenuOpen(false)}
               >
                 <div className="px-3 py-2">
-                  <p className="font-extrabold text-white text-sm">Don Pepe</p>
-                  <p className="text-slate-400 text-xs">Dueño · Turno {shift}</p>
+                  <p className="font-extrabold text-white text-sm">{profile.ownerName}</p>
+                  <p className="text-slate-400 text-xs">{profile.bodegaName} · Turno {shift}</p>
                   <p className="text-emerald-400 text-xs mt-0.5">
                     {cloud ? `Guardado en la nube · ${user?.email ?? ''}` : 'Guardado solo en este equipo'}
                   </p>

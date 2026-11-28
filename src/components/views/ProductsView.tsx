@@ -68,8 +68,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     const visible = products.filter((p) => {
       if (q && !normalizeText(`${p.name} ${p.category}`).includes(q) && !p.barcode.includes(q)) return false;
       if (view === 'reponer') return getStockStatus(p) !== 'OK';
-      if (view === 'por_vencer') return getExpiryDetails(p).status === 'Por vencer';
-      if (view === 'vencidos') return getExpiryDetails(p).status === 'Vencido';
+      // Vencimiento: solo cuenta lo que está en el estante (sin stock no hay nada que vencer)
+      if (view === 'por_vencer') return p.stock > 0 && getExpiryDetails(p).status === 'Por vencer';
+      if (view === 'vencidos') return p.stock > 0 && getExpiryDetails(p).status === 'Vencido';
       return true;
     });
 

@@ -37,7 +37,9 @@ export const ExpiryTrafficLight: React.FC = () => {
       <h2 id="semaforo-heading" className="text-lg font-black text-slate-900 leading-tight">
         Semáforo de vencimientos
       </h2>
-      <p className="text-[13px] text-slate-500">De tus {total} productos</p>
+      <p className="text-[13px] text-slate-500">
+        {total === 0 ? 'Todavía no tienes productos con stock' : `De tus ${total} ${total === 1 ? 'producto' : 'productos'} con stock`}
+      </p>
 
       {/* Barra de proporción: de un vistazo, cuánto de la bodega está en cada luz */}
       {total > 0 && (

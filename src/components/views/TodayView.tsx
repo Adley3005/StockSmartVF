@@ -17,7 +17,12 @@ interface TodayViewProps {
  * 3) hasta 3 tareas del día y 4) cuánto se vendió. Un solo botón primario.
  */
 export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpenRetireModal }) => {
-  const { setActiveTab, cartItemsCount } = useBodega();
+  const { setActiveTab, cartItemsCount, acceptedPaymentMethods } = useBodega();
+  // "Al contado, Yape o fiado" según lo que acepta la bodega
+  const methodsText = acceptedPaymentMethods
+    .map((m) => (m === 'Efectivo' ? 'Al contado' : m === 'Fiado' ? 'fiado' : m))
+    .join(', ')
+    .replace(/, ([^,]+)$/, ' o $1');
 
   return (
     <div className="max-w-2xl mx-auto space-y-5 pb-6">
@@ -33,7 +38,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpe
           <span className="block text-[14px] text-espresso/80 mt-0.5">
             {cartItemsCount > 0
               ? `Tienes ${cartItemsCount} ${cartItemsCount === 1 ? 'producto' : 'productos'} sin cobrar`
-              : 'Al contado, Yape, Plin o fiado'}
+              : methodsText}
           </span>
         </span>
         <ChevronRight className="w-6 h-6 shrink-0" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useBodega } from '../../context/BodegaContext';
+import { ProfileEditor } from '../settings/ProfileEditor';
 import { Settings, Sparkles, X, Check, Store, ShieldCheck, UserCheck } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -9,7 +10,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialTab = 'settings' }) => {
-  const { shift, cashier, toggleShift, showToast, resetToDemoData } = useBodega();
+  const { shift, cashier, toggleShift, resetToDemoData, profile, storageMode } = useBodega();
   const [activeSubTab, setActiveSubTab] = React.useState<'settings' | 'plans'>(initialTab);
   const [confirmingReset, setConfirmingReset] = React.useState(false);
 
@@ -27,7 +28,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 select-none">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -39,7 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
               <h3 className="text-base font-black text-slate-900">
                 {activeSubTab === 'plans' ? 'Planes para Bodegas' : 'Ajustes del Negocio'}
               </h3>
-              <p className="text-xs text-slate-500">Minimarket Don Pepe · Lima, Perú</p>
+              <p className="text-xs text-slate-500">{profile.bodegaName}</p>
             </div>
           </div>
 
@@ -70,15 +71,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
         {activeSubTab === 'settings' ? (
           <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-500 uppercase tracking-wide text-xs">Negocio</span>
-              <p className="text-sm font-black text-slate-900">Minimarket Don Pepe</p>
-              <p className="text-slate-600">RUC: 10452389101 · Los Olivos, Lima</p>
-            </div>
+            <ProfileEditor />
 
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between">
               <div>
-                <p className="font-bold text-slate-900">Turno y Cajero Actual</p>
+                <p className="font-bold text-slate-900">Turno</p>
                 <p className="text-slate-500 mt-0.5">Atiende: <strong>{cashier}</strong> (Turno {shift})</p>
               </div>
 
@@ -93,10 +90,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-950 space-y-1">
               <p className="font-extrabold flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>Base de Datos Offline-First</span>
+                <span>{storageMode === 'nube' ? 'Guardado en la nube' : 'Guardado en este equipo'}</span>
               </p>
               <p className="text-slate-600 text-xs">
-                Tu información se almacena de forma segura en la memoria de este celular. No necesitas wifi para seguir cobrando en la bodega.
+                {storageMode === 'nube'
+                  ? 'Tus datos están en tu cuenta y también en este celular: si se va el internet, sigues cobrando y se sincroniza al volver.'
+                  : 'Tus datos están solo en este equipo. No necesitas internet para seguir cobrando.'}
               </p>
             </div>
 

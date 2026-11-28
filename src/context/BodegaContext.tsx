@@ -9,7 +9,8 @@ import {
   StockAdjustmentRecord,
   Lot,
   ProductCategory,
-  UnitOfMeasure
+  UnitOfMeasure,
+  BodegaProfile
 } from '../types';
 import { INITIAL_PRODUCTS, INITIAL_CUSTOMERS, createSeedSales, SEED_TICKET_COUNTER } from '../data/mockData';
 import {
@@ -35,6 +36,9 @@ import {
 import { db } from '../firebase';
 import { subscribeBodega, writeChanges, uploadAll, SyncedData } from '../data/cloudSync';
 import { LoadingScreen } from '../auth/LoadingScreen';
+import { Onboarding } from '../onboarding/Onboarding';
+import { starterData, StartChoice } from '../data/starters';
+import { DEMO_PROFILE, cleanName, cleanPersonName, normalizeMethods } from '../domain/profile';
 
 type InventoryFilter = 'todos' | 'agotados' | 'bajos' | 'vencidos' | 'por_vencer';
 type ToastType = 'info' | 'warning' | 'success' | 'danger';
@@ -104,6 +108,10 @@ interface BodegaContextType {
   storageMode: 'nube' | 'equipo';
   shift: string;
   cashier: string;
+  profile: BodegaProfile;
+  updateProfile: (changes: Partial<Pick<BodegaProfile, 'ownerName' | 'bodegaName' | 'paymentMethods'>>) => void;
+  acceptedPaymentMethods: PaymentMethod[];
+  usesFiado: boolean;
   toggleShift: () => void;
   currentDateFormatted: string;
   exportBackupJSON: () => string;
@@ -137,7 +145,7 @@ const BodegaContext = createContext<BodegaContextType | undefined>(undefined);
  * - Aquí solo se conectan: se calcula con el estado vigente y luego se actualiza.
  *   Los updaters de setState son puros (en StrictMode corren dos veces).
  */
-export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = ({ children, uid }) => {
+export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; ownerHint?: string }> = ({ children, uid, ownerHint }) => {
   const cloud = Boolean(uid && db);
   const [activeTab, setActiveTab] = useState<ActiveTab>('hoy');
   const [inventoryFilterInitial, setInventoryFilterInitial] = useState<InventoryFilter>('todos');
@@ -150,6 +158,9 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
   const [sales, setSales] = useState<SaleTransaction[]>(() => saved?.sales ?? createSeedSales());
   const [stockAdjustments, setStockAdjustments] = useState<StockAdjustmentRecord[]>(() => saved?.stockAdjustments ?? []);
   const [ticketCounter, setTicketCounter] = useState<number>(() => saved?.ticketCounter ?? SEED_TICKET_COUNTER);
+  // Sin perfil (cuentas anteriores al registro o modo local) se usa el de la demo
+  const [savedProfile, setSavedProfile] = useState<BodegaProfile | undefined>(() => saved?.profile);
+  const profile = savedProfile ?? DEMO_PROFILE;
 
   const [cart, setCart] = useState<CartItem[]>([]);
 
@@ -160,7 +171,6 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
 
   const [shift, setShift] = useState<string>(() => savedSettings?.shift ?? 'Mañana');
-  const [cashier, setCashier] = useState<string>(() => savedSettings?.cashier ?? 'Don Pepe');
 
   const [toastAlert, setToastAlert] = useState<BodegaContextType['toastAlert']>(null);
 
@@ -182,53 +192,51 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
   const [cloudReady, setCloudReady] = useState(!cloud);
   const [needsFirstConnection, setNeedsFirstConnection] = useState(false);
 
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+
+  const applyData = useCallback((data: SyncedData) => {
+    lastSynced.current = data;
+    setProducts(data.products);
+    setCustomers(data.customers);
+    setSales(data.sales);
+    setStockAdjustments(data.stockAdjustments);
+    setTicketCounter(data.ticketCounter);
+    setSavedProfile(data.profile);
+    setCloudReady(true);
+    setNeedsFirstConnection(false);
+    setNeedsOnboarding(false);
+  }, []);
+
   useEffect(() => {
     if (!cloud || !uid || !db) return;
-    const firestore = db;
-    let uploading = false;
-
-    const apply = (data: SyncedData) => {
-      lastSynced.current = data;
-      setProducts(data.products);
-      setCustomers(data.customers);
-      setSales(data.sales);
-      setStockAdjustments(data.stockAdjustments);
-      setTicketCounter(data.ticketCounter);
-      setCloudReady(true);
-      setNeedsFirstConnection(false);
-    };
-
     return subscribeBodega(
-      firestore,
+      db,
       uid,
       (remote, { exists, fromCache }) => {
-        if (exists) return apply(remote);
-        // Bodega nueva. Sin confirmación del servidor no se sube nada: podría pisar datos de otro equipo.
-        if (fromCache) {
-          setNeedsFirstConnection(true);
-          return;
-        }
-        if (uploading) return;
-        uploading = true;
-        // Primer ingreso: se suben los datos que ya había en este equipo (o la demo)
-        const local = loadBodegaData();
-        const initial: SyncedData = local
-          ? { products: local.products, customers: local.customers, sales: local.sales, stockAdjustments: local.stockAdjustments, ticketCounter: local.ticketCounter }
-          : { products: INITIAL_PRODUCTS, customers: INITIAL_CUSTOMERS, sales: createSeedSales(), stockAdjustments: [], ticketCounter: SEED_TICKET_COUNTER };
-        uploadAll(firestore, uid, initial);
-        apply(initial);
+        if (exists) return applyData(remote);
+        // Bodega nueva. Sin confirmación del servidor no se crea nada: podría pisar datos de otro equipo.
+        if (fromCache) return setNeedsFirstConnection(true);
+        setNeedsFirstConnection(false);
+        setNeedsOnboarding(true);
       },
       (e) => {
         console.error('Error al leer la bodega en la nube', e);
         showToast('No se pudo leer tu bodega en la nube.', 'danger');
       }
     );
-    // showToast es estable (useCallback)
-  }, [cloud, uid, showToast]);
+  }, [cloud, uid, applyData, showToast]);
+
+  /** Final del registro: se crea la bodega en la nube con lo que eligió la persona. */
+  const completeOnboarding = (newProfile: BodegaProfile, start: StartChoice) => {
+    if (!db || !uid) return;
+    const initial: SyncedData = { ...starterData(start), profile: newProfile };
+    uploadAll(db, uid, initial);
+    applyData(initial);
+  };
 
   // ---------- Guardado ----------
   useEffect(() => {
-    const data: SyncedData = { products, customers, sales, stockAdjustments, ticketCounter };
+    const data: SyncedData = { products, customers, sales, stockAdjustments, ticketCounter, profile: savedProfile };
     if (!cloud) {
       saveBodegaData(data);
       return;
@@ -236,11 +244,11 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
     if (!cloudReady || !db || !uid || !lastSynced.current) return;
     writeChanges(db, uid, lastSynced.current, data);
     lastSynced.current = data;
-  }, [cloud, cloudReady, uid, products, customers, sales, stockAdjustments, ticketCounter]);
+  }, [cloud, cloudReady, uid, products, customers, sales, stockAdjustments, ticketCounter, savedProfile]);
 
   useEffect(() => {
-    saveDeviceSettings({ shift, cashier });
-  }, [shift, cashier]);
+    saveDeviceSettings({ shift, cashier: profile.ownerName });
+  }, [shift, profile.ownerName]);
 
   // ---------- Conexión real (sin simulaciones) ----------
   useEffect(() => {
@@ -273,8 +281,10 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
   }, [products]);
 
   const expiryCounts = useMemo(() => {
-    const c = { vencidos: 0, porVencer: 0, vigente: 0, total: products.length };
-    products.forEach((p) => {
+    // Solo lo que está en el estante: un producto sin stock no está "vigente" ni "vencido"
+    const onShelf = products.filter((p) => p.stock > 0);
+    const c = { vencidos: 0, porVencer: 0, vigente: 0, total: onShelf.length };
+    onShelf.forEach((p) => {
       const s = getExpiryDetails(p).status;
       if (s === 'Vencido') c.vencidos++;
       else if (s === 'Por vencer') c.porVencer++;
@@ -576,10 +586,22 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
   // ---------- Sistema ----------
   const toggleShift = () => {
     const nextShift = shift === 'Mañana' ? 'Tarde' : 'Mañana';
-    const nextCashier = cashier === 'Don Pepe' ? 'Doña Mary' : 'Don Pepe';
     setShift(nextShift);
-    setCashier(nextCashier);
-    showToast(`Turno ${nextShift} (${nextCashier}).`, 'info');
+    showToast(`Turno ${nextShift}.`, 'info');
+  };
+
+  /** Cambiar los datos del registro (desde Ajustes). */
+  const updateProfile = (changes: Partial<Pick<BodegaProfile, 'ownerName' | 'bodegaName' | 'paymentMethods'>>) => {
+    const next: BodegaProfile = {
+      ...profile,
+      ...changes,
+      ownerName: cleanPersonName(changes.ownerName ?? profile.ownerName),
+      bodegaName: cleanName(changes.bodegaName ?? profile.bodegaName),
+      paymentMethods: normalizeMethods(changes.paymentMethods ?? profile.paymentMethods),
+      createdAt: profile.createdAt || new Date().toISOString()
+    };
+    setSavedProfile(next);
+    showToast('Datos de tu bodega guardados.', 'success');
   };
 
   const exportBackupJSON = (): string =>
@@ -618,6 +640,10 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
     setCart([]);
     showToast('Se restableció la demo.', 'info');
   };
+
+  if (cloud && needsOnboarding) {
+    return <Onboarding defaultOwnerName={ownerHint} onComplete={completeOnboarding} />;
+  }
 
   if (cloud && !cloudReady) {
     return needsFirstConnection ? (
@@ -673,7 +699,11 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = (
         isOnline,
         storageMode: cloud ? 'nube' : 'equipo',
         shift,
-        cashier,
+        cashier: profile.ownerName,
+        profile,
+        updateProfile,
+        acceptedPaymentMethods: profile.paymentMethods,
+        usesFiado: profile.paymentMethods.includes('Fiado'),
         toggleShift,
         currentDateFormatted: formatLongDate(),
         exportBackupJSON,

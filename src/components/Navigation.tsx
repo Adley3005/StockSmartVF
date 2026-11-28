@@ -38,13 +38,15 @@ export const Navigation: React.FC<NavigationProps> = ({
     isOnline,
     shift,
     toggleShift,
-    currentDateFormatted
+    currentDateFormatted,
+    profile,
+    usesFiado
   } = useBodega();
 
   // Urgent inventory alerts count (Agotados + Vencidos)
   const urgentInventoryCount = stockCounts.agotados + expiryCounts.vencidos;
 
-  const tabs: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode; badge?: number | string; badgeColor?: string; subtitle: string }[] = [
+  const allTabs: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode; badge?: number | string; badgeColor?: string; subtitle: string }[] = [
     {
       id: 'hoy',
       label: 'HOY',
@@ -80,6 +82,8 @@ export const Navigation: React.FC<NavigationProps> = ({
       badgeColor: 'bg-rose-600 text-white'
     }
   ];
+  // Si la bodega no fía, la pestaña Fiados no aparece (menos cosas en pantalla)
+  const tabs = allTabs.filter((t) => t.id !== 'fiados' || usesFiado);
 
   return (
     <>
@@ -152,7 +156,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 </span>
               </div>
               <p className="text-xs font-bold text-emerald-400 truncate mt-0.5">
-                Minimarket Don Pepe
+                {profile.bodegaName}
               </p>
               <p className="text-xs text-slate-400 truncate">
                 Lima, Perú · {currentDateFormatted}
@@ -165,9 +169,6 @@ export const Navigation: React.FC<NavigationProps> = ({
             <div className="px-2 flex items-center justify-between">
               <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                 Menú Principal
-              </span>
-              <span className="text-xs font-semibold text-emerald-500">
-                Don Pepe POS
               </span>
             </div>
 

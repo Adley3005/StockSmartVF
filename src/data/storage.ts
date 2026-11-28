@@ -1,4 +1,4 @@
-import { CustomerFiado, Product, SaleItem, SaleTransaction, StockAdjustmentRecord } from '../types';
+import { BodegaProfile, CustomerFiado, Product, SaleItem, SaleTransaction, StockAdjustmentRecord } from '../types';
 
 /**
  * Capa de almacenamiento. Es el ÚNICO lugar que sabe dónde y cómo se guardan los datos.
@@ -19,6 +19,8 @@ export interface BodegaData {
   stockAdjustments: StockAdjustmentRecord[];
   /** Último número de ticket usado. El próximo es ticketCounter + 1. */
   ticketCounter: number;
+  /** Datos del registro (nombre, bodega, pagos). Ausente en bodegas creadas antes del registro. */
+  profile?: BodegaProfile;
 }
 
 /** Preferencias del dispositivo (no son datos de negocio). */
@@ -52,7 +54,8 @@ export function migrate(raw: Record<string, unknown>): BodegaData | null {
       };
     }),
     stockAdjustments: Array.isArray(raw.stockAdjustments) ? (raw.stockAdjustments as StockAdjustmentRecord[]) : [],
-    ticketCounter: typeof raw.ticketCounter === 'number' ? raw.ticketCounter : 0
+    ticketCounter: typeof raw.ticketCounter === 'number' ? raw.ticketCounter : 0,
+    profile: (raw.profile as BodegaProfile | undefined) ?? undefined
   };
 }
 

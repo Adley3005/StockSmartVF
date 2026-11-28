@@ -36,7 +36,8 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
     canUndoSale,
     undoTimeRemaining,
     lastSaleSummary,
-    customers
+    customers,
+    acceptedPaymentMethods
   } = useBodega();
 
   // Bottom sheet / Drawer open state for Mobile
@@ -254,6 +255,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               changeDue,
               fiadoPanel,
               fiadoBlockedReason,
+              acceptedPaymentMethods,
               isExactOrSufficientCash,
               handleProcessSale,
               isProcessing,
@@ -360,6 +362,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               changeDue,
               fiadoPanel,
               fiadoBlockedReason,
+              acceptedPaymentMethods,
               isExactOrSufficientCash,
               handleProcessSale,
               isProcessing,
@@ -442,6 +445,7 @@ function renderCheckoutForm(
   changeDue: number,
   fiadoPanel: React.ReactNode,
   fiadoBlockedReason: string | null,
+  acceptedMethods: PaymentMethod[],
   isExactOrSufficientCash: boolean,
   handleProcessSale: () => void,
   isProcessing: boolean,
@@ -471,7 +475,7 @@ function renderCheckoutForm(
             { id: 'Yape', label: 'Yape', icon: Smartphone },
             { id: 'Plin', label: 'Plin', icon: Smartphone },
             { id: 'Fiado', label: 'Fiado', icon: BookMarked }
-          ].map((pm) => {
+          ].filter((pm) => acceptedMethods.includes(pm.id as PaymentMethod)).map((pm) => {
             const Icon = pm.icon;
             const isSelected = paymentMethod === pm.id;
             return (

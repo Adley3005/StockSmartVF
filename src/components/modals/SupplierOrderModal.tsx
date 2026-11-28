@@ -9,7 +9,7 @@ interface SupplierOrderModalProps {
 }
 
 export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, onClose }) => {
-  const { products, showToast } = useBodega();
+  const { products, showToast, profile } = useBodega();
 
   // Supplier items computed on the fly from current live products
   const liveOrderItems = useMemo(() => {
@@ -60,7 +60,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
 
   // Generate WhatsApp message text without numbering gaps
   const generateWhatsAppMessage = () => {
-    let msg = `*PEDIDO PARA PROVEEDOR - MINIMARKET DON PEPE*\n`;
+    let msg = `*PEDIDO PARA PROVEEDOR - ${profile.bodegaName.toUpperCase()}*\n`;
     msg += `Fecha: ${formatLongDate()}\n`;
     msg += `Por favor cotizar y programar despacho de los siguientes productos:\n\n`;
 
@@ -75,7 +75,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
       }
     });
 
-    msg += `Atentamente, Don Pepe (Minimarket Don Pepe). ¡Muchas gracias!`;
+    msg += `Atentamente, ${profile.ownerName} (${profile.bodegaName}). ¡Muchas gracias!`;
     return msg;
   };
 
