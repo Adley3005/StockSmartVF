@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CustomerFiado } from '../../types';
 import { useBodega } from '../../context/BodegaContext';
 import { Send, Copy, Check, X, MessageCircle } from 'lucide-react';
-import { formatCurrency, maskPhone } from '../../utils/helpers';
+import { formatCurrency, maskPhone, isValidPeruMobile, normalizePhone } from '../../utils/helpers';
 
 interface WhatsAppReminderModalProps {
   customer: CustomerFiado | null;
@@ -30,9 +30,12 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const hasPhone = isValidPeruMobile(customer.phone);
+
   const handleOpenWhatsApp = () => {
+    if (!hasPhone) return;
     const encoded = encodeURIComponent(reminderMessage);
-    const url = `https://wa.me/51${customer.phone}?text=${encoded}`;
+    const url = `https://wa.me/51${normalizePhone(customer.phone)}?text=${encoded}`;
     window.open(url, '_blank');
     onClose();
   };
@@ -64,7 +67,7 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
         <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs flex justify-between items-center">
           <div>
             <p className="font-extrabold text-slate-900">{customer.name}</p>
-            <p className="text-xs text-slate-500 font-mono">Teléfono: +51 {maskPhone(customer.phone)}</p>
+            <p className="text-xs text-slate-500 font-mono">{hasPhone ? `Teléfono: +51 ${maskPhone(customer.phone)}` : 'Este vecino no tiene celular registrado: copia el mensaje.'}</p>
           </div>
           <span className="text-base font-black font-mono text-slate-900">
             {formatCurrency(customer.balance)}
@@ -93,7 +96,8 @@ export const WhatsAppReminderModal: React.FC<WhatsAppReminderModalProps> = ({
 
           <button
             onClick={handleOpenWhatsApp}
-            className="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition"
+            disabled={!hasPhone}
+            className="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition"
           >
             <Send className="w-4 h-4 text-emerald-400" />
             <span>Abrir chat de WhatsApp</span>

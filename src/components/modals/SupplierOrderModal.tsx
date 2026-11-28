@@ -24,7 +24,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
 
   // Quantities editable by user, re-initialized whenever modal opens
   const [orderQuantities, setOrderQuantities] = useState<Record<string, number>>({});
-  const [supplierPhone, setSupplierPhone] = useState<string>('987112233');
+  const [supplierPhone, setSupplierPhone] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

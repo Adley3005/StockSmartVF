@@ -109,12 +109,16 @@ export const FiadoRow: React.FC<FiadoRowProps> = ({ customer, expanded, onToggle
           </dl>
 
           <div className="space-y-1 text-[15px] text-slate-700">
+            {customer.reference && (
             <p className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
               {customer.reference}
             </p>
+            )}
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+              {customer.phone ? (
+                <>
               <span className="font-mono">{showPhone ? customer.phone : maskPhone(customer.phone)}</span>
               <button
                 onClick={() => setShowPhone((v) => !v)}
@@ -123,6 +127,10 @@ export const FiadoRow: React.FC<FiadoRowProps> = ({ customer, expanded, onToggle
               >
                 {showPhone ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
+                </>
+              ) : (
+                <span className="text-slate-500 py-2.5">Sin celular</span>
+              )}
             </div>
           </div>
 

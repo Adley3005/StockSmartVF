@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useBodega } from '../../context/BodegaContext';
+import { isValidPeruMobile, normalizePhone } from '../../utils/helpers';
 import { UserPlus, X, Check } from 'lucide-react';
 
 interface NewCustomerModalProps {
@@ -14,22 +15,32 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
   const [reference, setReference] = useState('');
   const [phone, setPhone] = useState('');
   const [creditLimit, setCreditLimit] = useState<number>(100);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) {
-      addCustomer(
-        name.trim(),
-        reference.trim() || 'Vecino de la zona',
-        phone.trim() || '999000111',
-        creditLimit || 100
-      );
+    if (!name.trim()) {
+      setError('Escribe el nombre o apodo del vecino.');
+      return;
+    }
+    // El celular es opcional, pero si se escribe debe ser válido (así WhatsApp no le escribe a otra persona)
+    if (phone.trim() && !isValidPeruMobile(phone)) {
+      setError('El celular debe tener 9 dígitos y empezar con 9.');
+      return;
+    }
+    if (!(creditLimit > 0)) {
+      setError('El tope debe ser mayor que 0.');
+      return;
+    }
+    {
+      addCustomer(name.trim(), reference.trim(), normalizePhone(phone), creditLimit);
       setName('');
       setReference('');
       setPhone('');
       setCreditLimit(100);
+      setError(null);
       onClose();
     }
   };
@@ -67,7 +78,6 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
               placeholder="Ej. Sra. Juana de la esquina"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              required
               className="w-full p-2.5 font-bold border rounded-xl"
             />
           </div>
@@ -87,7 +97,7 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
 
           <div>
             <label className="block font-bold text-slate-700 mb-1">
-              Celular (para recordatorios WhatsApp):
+              Celular para avisos por WhatsApp (opcional):
             </label>
             <input
               type="tel"
@@ -113,6 +123,10 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({ isOpen, onCl
               Si supera este monto, el sistema avisará en rojo para no fiar más.
             </p>
           </div>
+
+          {error && (
+            <p role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[14px] font-bold text-red-900">{error}</p>
+          )}
 
           {/* Actions */}
           <div className="grid grid-cols-2 gap-2 pt-2">

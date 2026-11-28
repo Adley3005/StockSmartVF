@@ -21,6 +21,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
 
   const [quantity, setQuantity] = useState<number>(12);
   const [newExpiryDate, setNewExpiryDate] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (product) {
@@ -45,7 +46,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
 
   const handleConfirm = () => {
     if (!newExpiryDate) {
-      alert('Por favor ingrese la fecha de vencimiento que figura en el empaque del nuevo lote.');
+      setError('Escribe la fecha de vencimiento que figura en el empaque.');
       return;
     }
     if (quantity > 0) {
@@ -153,7 +154,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
             type="date"
             required
             value={newExpiryDate}
-            onChange={(e) => setNewExpiryDate(e.target.value)}
+            onChange={(e) => { setNewExpiryDate(e.target.value); setError(null); }}
             className="w-full p-2.5 bg-white text-xs font-bold font-mono rounded-xl border-2 border-slate-300 outline-none focus:border-emerald-600 text-center text-sm"
           />
           {newExpiryDate && (
@@ -170,6 +171,10 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
             {product.stock + quantity} {product.unit}
           </span>
         </div>
+
+        {error && (
+          <p role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[14px] font-bold text-red-900">{error}</p>
+        )}
 
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2 pt-1">

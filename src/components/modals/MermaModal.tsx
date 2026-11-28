@@ -83,7 +83,7 @@ export const MermaModal: React.FC<MermaModalProps> = ({ product, isOpen, onClose
             min="1"
             max={Math.max(1, product.stock)}
             value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+            onChange={(e) => setQuantity(Math.min(Math.max(1, product.stock), Math.max(1, parseInt(e.target.value) || 1)))}
             className="w-full p-3 text-center font-mono font-black text-lg border border-slate-300 rounded-xl focus:border-emerald-600 outline-none"
           />
         </div>
