@@ -17,7 +17,9 @@ StockSmart es una app de inventario, punto de venta y "cuaderno de fiados" para 
 npm install          # dependencias
 npm run dev          # http://localhost:3000 (también expuesto en la red local: http://IP-PC:3000)
 npm run lint         # tsc --noEmit — debe terminar sin errores
-npm test             # pruebas de las reglas de negocio (Vitest, src/domain)
+npm test             # pruebas (Vitest): reglas de negocio y sincronización
+npm run emulators    # Firebase Auth + Firestore locales (necesita Java). Para usarlos: VITE_FIREBASE_EMULATORS=true
+npm run deploy:rules # publica firestore.rules (antes: npx firebase login)
 npm run build        # build de producción en dist/ — debe terminar sin errores
 npm run preview      # sirve dist/ para probar el build
 ```
@@ -28,8 +30,10 @@ Antes de dar por terminado cualquier cambio, ejecuta `npm run lint`, `npm test` 
 
 - El repositorio es `github.com/Adley3005/StockSmartVF` (rama `main`).
 - Se publica en **Vercel** (plan Hobby gratuito, uso académico no comercial). Cada `git push` a `main` vuelve a desplegar solo.
-- Configuración de Vercel: framework Vite, build `npm run build`, salida `dist`. **No hay variables de entorno necesarias.**
-- Es una SPA estática, sin servidor ni base de datos por ahora. Los datos viven en `localStorage`.
+- Configuración de Vercel: framework Vite, build `npm run build`, salida `dist`. **Variables de entorno:** las 6 `VITE_FIREBASE_*` de `.env.example` (en local van en `.env.local`, que no se sube).
+- **Backend: Firebase** (proyecto `stocksmart-79014`, plan gratuito Spark). Auth con correo y contraseña; Firestore con caché local persistente (funciona sin internet). Sin variables de Firebase la app funciona en modo local (`localStorage`), sin cuenta.
+- Estructura en Firestore: `bodegas/{uid}` (`schema`, `ticketCounter`) y subcolecciones `products`, `customers`, `sales`, `stockAdjustments`, un documento por registro. Las reglas (`firestore.rules`) aíslan cada bodega por el uid del dueño y no dejan editar una venta (solo anularla). Si cambias las reglas, pruébalas con los emuladores.
+- Un solo dispositivo por bodega por ahora. Con varios a la vez habría que mover el contador de tickets y el descuento de stock a transacciones.
 - Solo haz commit o push si el usuario lo pide.
 
 ## Stack
@@ -47,7 +51,10 @@ src/
 ├─ types.ts                 # Product, Lot, SaleTransaction, CustomerFiado, StockAdjustmentRecord…
 ├─ context/BodegaContext.tsx  # estado de la app: conecta el dominio con las pantallas
 ├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, money, ids
-├─ data/storage.ts          # ÚNICO punto de guardado (hoy localStorage; mañana la base de datos)
+├─ data/storage.ts          # guardado local (localStorage) con esquema y migraciones
+├─ data/cloudSync.ts        # sincronización con Firestore: escribe solo los documentos que cambiaron
+├─ firebase.ts              # inicializa Firebase (Auth + Firestore con caché offline)
+├─ auth/                    # AuthGate (sesión), LoginScreen, LoadingScreen
 ├─ data/mockData.ts         # datos demo: 48 productos, vecinos con fiado, ventas semilla
 ├─ utils/helpers.ts         # fechas (getTodayISO, America/Lima), estados de stock y vencimiento, formato
 └─ components/
@@ -120,7 +127,7 @@ src/
 9. ~~**Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.~~ ✅ Hecho. Quedan 4 avisos moderados de `npm audit` en `glob`/`minimatch` (solo en el build del service worker, vía `vite-plugin-pwa`); no aplicar `audit fix --force` porque baja el plugin de versión.
 10. **Más adelante:**
     - ~~Escáner real con cámara~~ ✅ Hecho: `useBarcodeScanner` (`src/hooks/`) usa `BarcodeDetector` y, si no existe, carga `@zxing/browser` bajo demanda. Necesita https (en `http://IP-PC:3000` no hay cámara; se puede escribir el código). Botón "Probar con un código de la demo" para presentaciones.
-    - **Pendiente:** backend con sincronización (Firebase Firestore con persistencia offline, o Supabase). Requiere crear la cuenta y el proyecto; las llaves irían en variables de entorno de Vercel.
+    - ~~Backend con sincronización~~ ✅ Hecho con Firebase (Auth + Firestore offline). Al primer ingreso se suben los datos del equipo (o la demo). Pendiente: varios dispositivos por bodega (transacciones) y paginar el historial de ventas cuando crezca.
 11. **A futuro: bodega 3D para probar el escaneo** (idea aprobada, no empezar hasta terminar la app y el backend).
     - Página aparte `bodega.html` con Three.js / React Three Fiber (no Unity): bodeguita low-poly con toldo de marca, estantes por góndola (colores de `aisles.ts`) y los productos de la demo. Recorrido en primera persona con teclado y mouse; al hacer clic, el producto se acerca y muestra su etiqueta grande.
     - Se escanea con **código de barras** (estándar de los productos), apuntando el celular a la pantalla de la PC. Antes hay que pasar los códigos de la demo a **EAN-13 válidos** (hoy tienen 12 dígitos y sin dígito de control comprobado).

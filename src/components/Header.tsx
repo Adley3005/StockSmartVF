@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useBodega } from '../context/BodegaContext';
+import { useAuth } from '../auth/AuthGate';
 import { 
   Store, 
   Wifi, 
@@ -11,7 +12,8 @@ import {
   Settings, 
   ChevronDown,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  LogOut
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -36,6 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
   } = useBodega();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, cloud, signOut } = useAuth();
 
   // Friendly title per active tab for desktop top bar
   const activeTabTitles: Record<string, { title: string; subtitle: string }> = {
@@ -142,7 +145,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="px-3 py-2">
                   <p className="font-extrabold text-white text-sm">Don Pepe</p>
                   <p className="text-slate-400 text-xs">Dueño · Turno {shift}</p>
-                  <p className="text-emerald-400 text-xs mt-0.5">Plan Bodega Pro (Activo)</p>
+                  <p className="text-emerald-400 text-xs mt-0.5">
+                    {cloud ? `Guardado en la nube · ${user?.email ?? ''}` : 'Guardado solo en este equipo'}
+                  </p>
                 </div>
 
                 <div className="py-1">
@@ -169,6 +174,15 @@ export const Header: React.FC<HeaderProps> = ({
                     <Settings className="w-4 h-4 text-slate-400" />
                     <span>Ajustes de la Bodega</span>
                   </button>
+                  {cloud && (
+                    <button
+                      onClick={() => signOut()}
+                      className="w-full text-left px-3 min-h-[44px] hover:bg-slate-800 flex items-center gap-2 font-semibold text-slate-300"
+                    >
+                      <LogOut className="w-4 h-4 text-slate-400" />
+                      <span>Cerrar sesión</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="py-1">

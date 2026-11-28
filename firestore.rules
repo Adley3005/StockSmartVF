@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Reglas de seguridad de StockSmart.
+// Cada bodega vive en bodegas/{uid} y solo su dueño (el usuario con ese uid) puede verla o cambiarla.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /bodegas/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /products/{id} {
+        allow read, write: if isOwner(uid);
+      }
+      match /customers/{id} {
+        allow read, write: if isOwner(uid);
+      }
+      match /stockAdjustments/{id} {
+        allow read, create, delete: if isOwner(uid);
+      }
+      match /sales/{id} {
+        allow read, create, delete: if isOwner(uid);
+        // Una venta registrada no se edita: solo se puede anular (cambiar su estado)
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'ANULADO';
+      }
+    }
+
+    // Todo lo demás está cerrado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

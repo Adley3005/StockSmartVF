@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, ReactNode, useCallback } from 'react';
 import {
   Product,
   CustomerFiado,
@@ -32,6 +32,9 @@ import {
   saveBodegaData,
   saveDeviceSettings
 } from '../data/storage';
+import { db } from '../firebase';
+import { subscribeBodega, writeChanges, uploadAll, SyncedData } from '../data/cloudSync';
+import { LoadingScreen } from '../auth/LoadingScreen';
 
 type InventoryFilter = 'todos' | 'agotados' | 'bajos' | 'vencidos' | 'por_vencer';
 type ToastType = 'info' | 'warning' | 'success' | 'danger';
@@ -97,6 +100,8 @@ interface BodegaContextType {
 
   // Sistema
   isOnline: boolean;
+  /** 'nube': se guarda en Firestore con la cuenta; 'equipo': solo en este dispositivo. */
+  storageMode: 'nube' | 'equipo';
   shift: string;
   cashier: string;
   toggleShift: () => void;
@@ -132,7 +137,8 @@ const BodegaContext = createContext<BodegaContextType | undefined>(undefined);
  * - Aquí solo se conectan: se calcula con el estado vigente y luego se actualiza.
  *   Los updaters de setState son puros (en StrictMode corren dos veces).
  */
-export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string }> = ({ children, uid }) => {
+  const cloud = Boolean(uid && db);
   const [activeTab, setActiveTab] = useState<ActiveTab>('hoy');
   const [inventoryFilterInitial, setInventoryFilterInitial] = useState<InventoryFilter>('todos');
 
@@ -158,15 +164,6 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   const [toastAlert, setToastAlert] = useState<BodegaContextType['toastAlert']>(null);
 
-  // ---------- Guardado ----------
-  useEffect(() => {
-    saveBodegaData({ products, customers, sales, stockAdjustments, ticketCounter });
-  }, [products, customers, sales, stockAdjustments, ticketCounter]);
-
-  useEffect(() => {
-    saveDeviceSettings({ shift, cashier });
-  }, [shift, cashier]);
-
   // ---------- Avisos ----------
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     setToastAlert({ id: newId('toast'), message, type });
@@ -178,6 +175,72 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const timer = setTimeout(() => setToastAlert(null), 3500);
     return () => clearTimeout(timer);
   }, [toastAlert]);
+
+  // ---------- Nube (Firestore) ----------
+  // Lo último que se sabe que está en la nube. Se compara contra el estado para escribir solo lo que cambió.
+  const lastSynced = useRef<SyncedData | null>(null);
+  const [cloudReady, setCloudReady] = useState(!cloud);
+  const [needsFirstConnection, setNeedsFirstConnection] = useState(false);
+
+  useEffect(() => {
+    if (!cloud || !uid || !db) return;
+    const firestore = db;
+    let uploading = false;
+
+    const apply = (data: SyncedData) => {
+      lastSynced.current = data;
+      setProducts(data.products);
+      setCustomers(data.customers);
+      setSales(data.sales);
+      setStockAdjustments(data.stockAdjustments);
+      setTicketCounter(data.ticketCounter);
+      setCloudReady(true);
+      setNeedsFirstConnection(false);
+    };
+
+    return subscribeBodega(
+      firestore,
+      uid,
+      (remote, { exists, fromCache }) => {
+        if (exists) return apply(remote);
+        // Bodega nueva. Sin confirmación del servidor no se sube nada: podría pisar datos de otro equipo.
+        if (fromCache) {
+          setNeedsFirstConnection(true);
+          return;
+        }
+        if (uploading) return;
+        uploading = true;
+        // Primer ingreso: se suben los datos que ya había en este equipo (o la demo)
+        const local = loadBodegaData();
+        const initial: SyncedData = local
+          ? { products: local.products, customers: local.customers, sales: local.sales, stockAdjustments: local.stockAdjustments, ticketCounter: local.ticketCounter }
+          : { products: INITIAL_PRODUCTS, customers: INITIAL_CUSTOMERS, sales: createSeedSales(), stockAdjustments: [], ticketCounter: SEED_TICKET_COUNTER };
+        uploadAll(firestore, uid, initial);
+        apply(initial);
+      },
+      (e) => {
+        console.error('Error al leer la bodega en la nube', e);
+        showToast('No se pudo leer tu bodega en la nube.', 'danger');
+      }
+    );
+    // showToast es estable (useCallback)
+  }, [cloud, uid, showToast]);
+
+  // ---------- Guardado ----------
+  useEffect(() => {
+    const data: SyncedData = { products, customers, sales, stockAdjustments, ticketCounter };
+    if (!cloud) {
+      saveBodegaData(data);
+      return;
+    }
+    if (!cloudReady || !db || !uid || !lastSynced.current) return;
+    writeChanges(db, uid, lastSynced.current, data);
+    lastSynced.current = data;
+  }, [cloud, cloudReady, uid, products, customers, sales, stockAdjustments, ticketCounter]);
+
+  useEffect(() => {
+    saveDeviceSettings({ shift, cashier });
+  }, [shift, cashier]);
 
   // ---------- Conexión real (sin simulaciones) ----------
   useEffect(() => {
@@ -556,6 +619,17 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     showToast('Se restableció la demo.', 'info');
   };
 
+  if (cloud && !cloudReady) {
+    return needsFirstConnection ? (
+      <LoadingScreen
+        message="Conéctate a internet"
+        detail="La primera vez en este equipo necesitamos internet para traer tu bodega. Después funciona sin conexión."
+      />
+    ) : (
+      <LoadingScreen message="Cargando tu bodega…" />
+    );
+  }
+
   return (
     <BodegaContext.Provider
       value={{
@@ -597,6 +671,7 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         addCustomer,
         updateCreditLimit,
         isOnline,
+        storageMode: cloud ? 'nube' : 'equipo',
         shift,
         cashier,
         toggleShift,

@@ -836,7 +836,7 @@ export function createSeedSales(): SaleTransaction[] {
 
   return [
     {
-      id: 'seed-sale-01',
+      id: `seed-sale-${TODAY}-01`,
       ticketNumber: 'TK-0001',
       timestamp: limaTimeToISO(TODAY, 7, 15),
       items: [
@@ -851,7 +851,7 @@ export function createSeedSales(): SaleTransaction[] {
       deducted: { 'prod-34': 2, 'prod-15': 1 }
     },
     {
-      id: 'seed-sale-02',
+      id: `seed-sale-${TODAY}-02`,
       ticketNumber: 'TK-0002',
       timestamp: limaTimeToISO(TODAY, 7, 45),
       items: [
@@ -866,7 +866,7 @@ export function createSeedSales(): SaleTransaction[] {
       deducted: { 'prod-14': 1, 'prod-02': 2 }
     },
     {
-      id: 'seed-sale-03',
+      id: `seed-sale-${TODAY}-03`,
       ticketNumber: 'TK-0003',
       timestamp: limaTimeToISO(TODAY, 8, 20),
       items: [
@@ -881,7 +881,7 @@ export function createSeedSales(): SaleTransaction[] {
       deducted: { 'prod-23': 2, 'prod-15': 2 }
     },
     {
-      id: 'seed-sale-04',
+      id: `seed-sale-${TODAY}-04`,
       ticketNumber: 'TK-0004',
       timestamp: limaTimeToISO(TODAY, 9, 10),
       items: [
@@ -896,7 +896,7 @@ export function createSeedSales(): SaleTransaction[] {
       deducted: { 'prod-34': 3, 'prod-14': 1 }
     },
     {
-      id: 'seed-sale-05',
+      id: `seed-sale-${TODAY}-05`,
       ticketNumber: 'TK-0005',
       timestamp: limaTimeToISO(TODAY, 10, 0),
       items: [

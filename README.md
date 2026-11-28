@@ -49,13 +49,19 @@ npm run generate-pwa-assets # regenera los íconos a partir de public/logo-toldo
 
 > El service worker (modo sin conexión) solo funciona con `build` + `preview` o en el despliegue, no con `npm run dev`.
 
-## Datos
+## Datos y cuenta
 
-Por ahora no hay servidor ni base de datos: todo se guarda en el navegador del dispositivo (`localStorage`). Para volver a la demo: **Ajustes → Restablecer datos de demo**.
+Los datos se guardan en **Firebase** (Firestore) con la cuenta del dueño (correo y contraseña). La app guarda una copia en el celular: **funciona sin internet** y sincroniza sola al volver la señal. La primera vez en un equipo nuevo sí necesita internet.
+
+Configuración: copia `.env.example` como `.env.local` y completa los datos de tu proyecto Firebase. Sin esa configuración, la app funciona solo con los datos del equipo, sin cuenta.
+
+Para desarrollar sin tocar la base real: `npm run emulators` (necesita Java) y en otra terminal `VITE_FIREBASE_EMULATORS=true npm run dev`.
+
+Para volver a la demo: **Ajustes → Restablecer datos de demo**.
 
 ## Despliegue
 
-Se publica en **Vercel** desde la rama `main` (framework Vite, comando `npm run build`, carpeta `dist`). No necesita variables de entorno.
+Se publica en **Vercel** desde la rama `main` (framework Vite, comando `npm run build`, carpeta `dist`). Necesita las variables `VITE_FIREBASE_*` de `.env.example`.
 
 ## Tecnología
 
@@ -80,5 +86,5 @@ Paleta: Espresso `#3B2A1E`, Cacao `#6B4A33`, Caramelo `#B07A4F`, Ámbar `#D9A441
 
 ## Próximos pasos
 
-- Sincronizar entre dispositivos con un backend (Firebase Firestore o Supabase).
+- Varios celulares en la misma bodega (dueño y ayudante).
 - Más pruebas con bodegueros reales.

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BodegaProvider, useBodega } from './context/BodegaContext';
+import { AuthGate } from './auth/AuthGate';
 import { Header } from './components/Header';
 import { Navigation } from './components/Navigation';
 import { TodayView } from './components/views/TodayView';
@@ -239,8 +240,12 @@ const BodegaApp: React.FC = () => {
 
 export default function App() {
   return (
-    <BodegaProvider>
-      <BodegaApp />
-    </BodegaProvider>
+    <AuthGate>
+      {(uid) => (
+        <BodegaProvider uid={uid}>
+          <BodegaApp />
+        </BodegaProvider>
+      )}
+    </AuthGate>
   );
 }
