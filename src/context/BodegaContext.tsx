@@ -805,7 +805,7 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   // Add Customer
   // Crear producto nuevo. Si entra con stock, se crea su primer lote (exige vencimiento).
   const addProduct = (data: NewProductInput): { ok: boolean; error?: string } => {
-    const name = data.name.trim().replace(/s+/g, ' ');
+    const name = data.name.trim().replace(/\s+/g, ' ');
     const barcode = data.barcode.trim();
     if (!name) return { ok: false, error: 'Escribe el nombre del producto.' };
     if (data.price <= 0) return { ok: false, error: 'El precio de venta debe ser mayor que 0.' };
