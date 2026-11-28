@@ -17,11 +17,12 @@ StockSmart es una app de inventario, punto de venta y "cuaderno de fiados" para 
 npm install          # dependencias
 npm run dev          # http://localhost:3000 (también expuesto en la red local: http://IP-PC:3000)
 npm run lint         # tsc --noEmit — debe terminar sin errores
+npm test             # pruebas de las reglas de negocio (Vitest, src/domain)
 npm run build        # build de producción en dist/ — debe terminar sin errores
 npm run preview      # sirve dist/ para probar el build
 ```
 
-Antes de dar por terminado cualquier cambio, ejecuta `npm run lint` **y** `npm run build`.
+Antes de dar por terminado cualquier cambio, ejecuta `npm run lint`, `npm test` **y** `npm run build`.
 
 ## Despliegue
 
@@ -44,7 +45,9 @@ src/
 ├─ main.tsx                 # monta <App/> dentro de <StrictMode>
 ├─ App.tsx                  # layout, pestaña activa, estado abierto/cerrado de los modales, toast
 ├─ types.ts                 # Product, Lot, SaleTransaction, CustomerFiado, StockAdjustmentRecord…
-├─ context/BodegaContext.tsx  # ÚNICA fuente de estado y de lógica de negocio (~950 líneas)
+├─ context/BodegaContext.tsx  # estado de la app: conecta el dominio con las pantallas
+├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, money, ids
+├─ data/storage.ts          # ÚNICO punto de guardado (hoy localStorage; mañana la base de datos)
 ├─ data/mockData.ts         # datos demo: 48 productos, vecinos con fiado, ventas semilla
 ├─ utils/helpers.ts         # fechas (getTodayISO, America/Lima), estados de stock y vencimiento, formato
 └─ components/
@@ -56,7 +59,11 @@ src/
 
 **Flujo de datos:** las vistas leen y escriben **solo** mediante `useBodega()`. No dupliques en las vistas un estado de negocio que ya está en el contexto.
 
-**Persistencia:** `localStorage`, clave `stocksmart_app_data_v2`. Si cambias la forma de los datos, **sube la versión de la clave** (o agrega un campo `schema`) para que los datos viejos no rompan la app. `resetToDemoData()` restaura los datos de demo.
+**Reglas de negocio:** van en `src/domain` como funciones puras, con su prueba en `domain.test.ts`. El contexto calcula con el estado vigente **antes** de `setState` y los updaters solo aplican el resultado.
+
+**Persistencia:** solo `src/data/storage.ts` sabe dónde se guarda. Clave `stocksmart_data` con `schema: 3`; `migrate()` convierte datos anteriores (incluida la clave vieja `stocksmart_app_data_v2`). Si cambias la forma de los datos, **sube `SCHEMA_VERSION` y agrega la migración con su prueba**. Las preferencias del equipo (turno) van aparte (`stocksmart_device`). `resetToDemoData()` restaura la demo.
+
+**Ids, dinero y fechas:** ids con `newId(prefijo)` (randomUUID); montos con `round2`; "hoy" con `getTodayISO()` y el día de una venta con `toLimaDateISO(timestamp)` (zona America/Lima). Las ventas guardan `SaleItem` (id, nombre, precio, cantidad), no el producto completo.
 
 ## Reglas de negocio que no se deben romper
 
