@@ -96,6 +96,35 @@ interface BodegaContextType {
 
 const STORAGE_KEY = 'stocksmart_app_data_v2';
 
+/**
+ * Descuenta `units` de un producto siguiendo FEFO: primero del lote que vence antes.
+ * Función pura: devuelve un producto nuevo y no toca nada de afuera.
+ */
+function deductStockFefo(prod: Product, units: number): Product {
+  const newStock = Math.max(0, prod.stock - units);
+
+  let updatedLots = prod.lots ? [...prod.lots] : [];
+  if (updatedLots.length > 0) {
+    updatedLots.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+    let remaining = units;
+    updatedLots = updatedLots
+      .map((lot) => {
+        if (remaining <= 0) return lot;
+        const take = Math.min(lot.quantity, remaining);
+        remaining -= take;
+        return { ...lot, quantity: lot.quantity - take };
+      })
+      .filter((lot) => lot.quantity > 0);
+  }
+
+  return {
+    ...prod,
+    stock: newStock,
+    lots: updatedLots,
+    expiryDate: getProductEarliestExpiry({ ...prod, stock: newStock, lots: updatedLots })
+  };
+}
+
 const BodegaContext = createContext<BodegaContextType | undefined>(undefined);
 
 export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -408,47 +437,22 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const ticketNumber = `TK-${newTicketNum.toString().padStart(4, '0')}`;
     const total = cartTotal;
 
-    // Track exact units deducted per product
+    // 1. Calcular ANTES de setState cuánto se descuenta de verdad de cada producto
+    //    (nunca más de lo que hay en stock). Así el updater de setProducts queda puro:
+    //    solo lee `deductedMap`, no lo llena. En StrictMode el updater corre dos veces.
     const deductedMap: Record<string, number> = {};
+    cart.forEach((item) => {
+      const current = products.find((p) => p.id === item.product.id);
+      if (current) {
+        deductedMap[current.id] = Math.min(current.stock, item.quantity);
+      }
+    });
 
-    // 1. Deduct stock using FEFO (First Expired, First Out) if lots exist
+    // 2. Descontar stock con FEFO (primero vence, primero sale)
     setProducts((prev) =>
       prev.map((prod) => {
-        const cartItem = cart.find((ci) => ci.product.id === prod.id);
-        if (!cartItem) return prod;
-
-        // Exact units to deduct from available stock
-        const realDeducted = Math.min(prod.stock, cartItem.quantity);
-        deductedMap[prod.id] = realDeducted;
-        const newStock = Math.max(0, prod.stock - realDeducted);
-
-        // Deduct from lots if present
-        let updatedLots = prod.lots ? [...prod.lots] : [];
-        if (updatedLots.length > 0) {
-          // Sort lots: earliest expiry first
-          updatedLots.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
-          let remainingToDeduct = realDeducted;
-
-          updatedLots = updatedLots.map((lot) => {
-            if (remainingToDeduct <= 0) return lot;
-            const take = Math.min(lot.quantity, remainingToDeduct);
-            remainingToDeduct -= take;
-            return { ...lot, quantity: lot.quantity - take };
-          }).filter(lot => lot.quantity > 0);
-        }
-
-        const newExpiryDate = getProductEarliestExpiry({
-          ...prod,
-          stock: newStock,
-          lots: updatedLots
-        });
-
-        return {
-          ...prod,
-          stock: newStock,
-          lots: updatedLots,
-          expiryDate: newExpiryDate
-        };
+        const units = deductedMap[prod.id];
+        return units === undefined ? prod : deductStockFefo(prod, units);
       })
     );
 

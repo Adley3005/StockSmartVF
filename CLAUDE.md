@@ -73,7 +73,7 @@ src/
 ## Convenciones de React
 
 - Los **updaters de `setState` deben ser puros**: nada de `showToast`, `setTimeout` ni mutar variables externas dentro de ellos. Se ejecutan dos veces en StrictMode.
-  - ⚠️ Hoy `processSale` llena `deductedMap` **dentro** del updater de `setProducts` (cerca de la línea 422). Funciona porque React calcula ese primer updater de inmediato, pero es frágil. Corrígelo calculando el mapa con `products` **antes** de llamar a `setProducts`.
+  - Ejemplo: `processSale` calcula `deductedMap` con `products` **antes** de `setProducts`, y el updater solo aplica `deductStockFefo` (función pura).
 - **Modales:** pásales **IDs**, no objetos, y léelos del contexto para que muestren el dato vigente. Móntalos solo cuando están abiertos (`{abierto && <Modal key={id} …/>}`), para que no arrastren el estado de un uso anterior.
 - Componentes en PascalCase, un componente por archivo. Si una vista pasa de ~300 líneas, divídela en subcomponentes (`SellView.tsx` tiene ~940).
 
@@ -105,7 +105,7 @@ src/
 1. ~~**Fechas de los datos semilla relativas a hoy**~~ ✅ Hecho: `d(n)` = `addDays(getTodayISO(), n)` en `mockData.ts`. Ajustes tiene "Restablecer datos de demo".
 2. ~~**El header se corta en móvil**~~ ✅ Hecho: en móvil solo saludo, fecha, punto de conexión y avatar.
 3. ~~**PWA instalable**~~ ✅ Hecho con `vite-plugin-pwa` (config en `vite.config.ts`). Logo en `public/logo-toldo.svg`; si cambia, regenera los íconos con `npm run generate-pwa-assets`. El service worker solo funciona en el build (`npm run build && npm run preview`), no en `npm run dev`.
-4. **Corregir `processSale`** (updater impuro, ver Convenciones).
+4. ~~**Corregir `processSale`**~~ ✅ Hecho: updater puro con `deductStockFefo`.
 5. **Accesibilidad:** subir textos de 10-12 px y botones de 28 px a los mínimos indicados.
 6. **Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).
 7. **Crear producto nuevo** desde la app (pedido recurrente del feedback).
