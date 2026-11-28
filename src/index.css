@@ -97,3 +97,20 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.25rem;
 }
+
+/* Entrada suave de las tarjetas al cambiar de góndola */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise {
+  animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Si el sistema pide menos movimiento, no se anima nada */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-laser {
+    animation: none;
+  }
+}

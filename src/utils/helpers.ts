@@ -25,6 +25,11 @@ export function addDays(isoDate: string, n: number): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Normaliza texto para buscar sin importar tildes ni mayúsculas ("Lácteos" = "lacteos"). */
+export function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
 export function formatLongDate(date = new Date()): string {
   const options: Intl.DateTimeFormatOptions = {
     weekday: 'long',

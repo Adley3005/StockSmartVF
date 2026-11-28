@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CustomerFiado } from '../../types';
 import { Search, AlertCircle, X } from 'lucide-react';
-import { formatCurrency } from '../../utils/helpers';
+import { formatCurrency, normalizeText as normalize } from '../../utils/helpers';
 
 interface FiadoCustomerPickerProps {
   customers: CustomerFiado[];
@@ -11,10 +11,6 @@ interface FiadoCustomerPickerProps {
   confirmOverLimit: boolean;
   onConfirmOverLimitChange: (value: boolean) => void;
 }
-
-/** Normaliza para buscar sin importar tildes ni mayúsculas ("Peña" = "pena"). */
-const normalize = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const debtState = (c: CustomerFiado) => {
   if (c.balance > c.creditLimit) return { label: 'Pasó su tope', tone: 'text-red-800 bg-red-100' };
