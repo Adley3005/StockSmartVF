@@ -111,7 +111,9 @@ src/
 7. ~~**Crear producto nuevo** desde la app (pedido recurrente del feedback).~~ ✅ Hecho: botón "Nuevo producto" en Productos, `NewProductModal` y `addProduct` en el contexto.
 8. ~~**Migrar a la paleta y tipografías de la marca.**~~ ✅ Hecho: `@theme` en `src/index.css` redefine `slate` (neutros cálidos) y `emerald` (verde del semáforo); tokens `espresso`, `ambar`, `crema`…; CTA en ámbar con texto espresso; fuentes `font-display` y `font-hand`.
 9. ~~**Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.~~ ✅ Hecho. Quedan 4 avisos moderados de `npm audit` en `glob`/`minimatch` (solo en el build del service worker, vía `vite-plugin-pwa`); no aplicar `audit fix --force` porque baja el plugin de versión.
-10. **Más adelante:** backend con sincronización (Firebase Firestore, con persistencia offline, o Supabase) y escáner real con cámara (`BarcodeDetector` o `@zxing/browser`). Hoy el escáner es simulado.
+10. **Más adelante:**
+    - ~~Escáner real con cámara~~ ✅ Hecho: `useBarcodeScanner` (`src/hooks/`) usa `BarcodeDetector` y, si no existe, carga `@zxing/browser` bajo demanda. Necesita https (en `http://IP-PC:3000` no hay cámara; se puede escribir el código). Botón "Probar con un código de la demo" para presentaciones.
+    - **Pendiente:** backend con sincronización (Firebase Firestore con persistencia offline, o Supabase). Requiere crear la cuenta y el proyecto; las llaves irían en variables de entorno de Vercel.
 
 ## Documentos de referencia
 

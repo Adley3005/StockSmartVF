@@ -149,10 +149,10 @@ const BodegaApp: React.FC = () => {
         onClose={() => setIsDesignTokensModalOpen(false)}
       />
 
-      <BarcodeScannerModal
-        isOpen={isScannerModalOpen}
-        onClose={() => setIsScannerModalOpen(false)}
-      />
+      {/* Se monta solo al abrirse: así la cámara se apaga al cerrar */}
+      {isScannerModalOpen && (
+        <BarcodeScannerModal isOpen onClose={() => setIsScannerModalOpen(false)} />
+      )}
 
       <SettingsModal
         isOpen={isSettingsModalOpen}

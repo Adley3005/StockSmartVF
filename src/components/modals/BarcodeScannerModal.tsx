@@ -1,130 +1,182 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useBodega } from '../../context/BodegaContext';
-import { Product } from '../../types';
-import { ScanBarcode, Camera, X, Check, ShoppingCart } from 'lucide-react';
-import { formatCurrency } from '../../utils/helpers';
+import { Camera, X, ShoppingCart, Keyboard, Sparkles } from 'lucide-react';
+import { formatCurrency, formatUnitPlural } from '../../utils/helpers';
+import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
 
 interface BarcodeScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+/**
+ * Escáner de códigos de barras con la cámara del celular.
+ * Al leer un código busca el producto; si está, se agrega con un toque.
+ * Siempre se puede escribir el código a mano (sin cámara o sin permiso).
+ */
 export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen, onClose }) => {
   const { products, addToCart, showToast } = useBodega();
-  const [detectedProduct, setDetectedProduct] = useState<Product | null>(null);
-  const [isScanning, setIsScanning] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [code, setCode] = useState<string | null>(null);
+  const [manualCode, setManualCode] = useState('');
 
-  // Auto simulate scan after 1.5s
+  const product = code ? products.find((p) => p.barcode === code) ?? null : null;
+  // Se deja de usar la cámara mientras se muestra un resultado
+  const scanner = useBarcodeScanner(videoRef, isOpen && code === null, (read) => {
+    if (navigator.vibrate) navigator.vibrate(80);
+    setCode(read.trim());
+  });
+
   useEffect(() => {
-    if (isOpen) {
-      setIsScanning(true);
-      setDetectedProduct(null);
-      
-      // Pick a common scanned item, e.g. Inka Kola 500ml or Leche Gloria
-      const targetProd = products.find(p => p.id === 'prod-23') || products[0];
-
-      const timer = setTimeout(() => {
-        setDetectedProduct(targetProd);
-        setIsScanning(false);
-      }, 1400);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, products]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const handleAddAndClose = () => {
-    if (detectedProduct) {
-      addToCart(detectedProduct, 1);
-      showToast(`Escaneado: +1 ${detectedProduct.name} al ticket`, 'success');
-      onClose();
+  const addAndContinue = () => {
+    if (!product) return;
+    addToCart(product, 1);
+    showToast(`+1 ${product.name}`, 'success');
+    setCode(null);
+  };
+
+  const submitManual = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = manualCode.replace(/\D/g, '');
+    if (clean) {
+      setCode(clean);
+      setManualCode('');
     }
   };
 
+  // Para presentar la demo: los productos de ejemplo tienen códigos inventados
+  const tryDemoCode = () => {
+    const withStock = products.filter((p) => p.stock > 0 && p.barcode);
+    const pick = withStock[Math.floor(Math.random() * withStock.length)];
+    if (pick) setCode(pick.barcode);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 select-none">
-      <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-5 text-white text-center shadow-2xl relative space-y-4">
-        
-        <button
-          onClick={onClose}
-          className="absolute right-2 top-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center justify-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-            <Camera className="w-5 h-5" />
-          </div>
-          <div className="text-left">
-            <h3 className="text-sm font-black text-white">Escáner de Código de Barras</h3>
-            <p className="text-xs text-slate-400">Cámara rápida para mostrador</p>
-          </div>
-        </div>
-
-        {/* Viewfinder simulator with laser sweep */}
-        <div className="relative h-48 w-full bg-slate-950 rounded-2xl border-2 border-emerald-500/60 overflow-hidden flex flex-col items-center justify-center p-3">
-          {/* Laser animation line */}
-          <div className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-red-500 via-emerald-400 to-red-500 shadow-[0_0_12px_#10b981] animate-laser pointer-events-none" />
-
-          {/* Barcode artwork */}
-          <div className="opacity-70 font-mono text-2xl tracking-widest text-slate-300 font-bold select-none">
-            |||| | | ||| |||| |
-          </div>
-
-          <div className="mt-4 text-xs font-mono text-emerald-400">
-            {isScanning ? (
-              <span className="flex items-center gap-1.5 animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                Leyendo código EAN-13...
-              </span>
-            ) : detectedProduct ? (
-              <span className="text-emerald-300 font-bold">
-                ✓ ¡Código reconocido! ({detectedProduct.barcode})
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Detected Product Result */}
-        {detectedProduct && (
-          <div className="bg-slate-800 p-3.5 rounded-2xl border border-slate-700 text-left space-y-1">
-            <span className="text-xs font-black text-emerald-400 uppercase tracking-wide">
-              Producto Reconocido
+    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+      <div className="bg-slate-900 text-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl max-h-[94vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="w-11 h-11 rounded-2xl bg-ambar text-espresso flex items-center justify-center" aria-hidden="true">
+              <Camera className="w-6 h-6" />
             </span>
-            <p className="text-sm font-black text-white">{detectedProduct.name}</p>
-            <div className="flex justify-between items-baseline pt-1">
-              <span className="text-xs text-slate-400 font-mono">Stock actual: {detectedProduct.stock} {detectedProduct.unit}s</span>
-              <span className="text-base font-black font-mono text-emerald-400">{formatCurrency(detectedProduct.price)}</span>
+            <h3 className="text-lg text-white">Escanear código</h3>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar escáner"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:bg-white/10"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        {/* Visor de cámara */}
+        {code === null && (
+          <div className="relative aspect-[4/3] w-full bg-black rounded-2xl overflow-hidden">
+            <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" playsInline muted />
+            {scanner.status === 'scanning' && (
+              <>
+                <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 h-24 border-2 border-ambar rounded-xl pointer-events-none" aria-hidden="true" />
+                <div className="absolute inset-x-10 h-0.5 bg-semaforo-rojo shadow-[0_0_10px_#C8372D] animate-laser pointer-events-none" aria-hidden="true" />
+              </>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent text-center">
+              <p className="text-[15px] font-bold" role="status">
+                {scanner.status === 'starting' && 'Abriendo la cámara…'}
+                {scanner.status === 'scanning' && 'Apunta al código de barras'}
+                {scanner.status === 'error' && 'Cámara no disponible'}
+              </p>
             </div>
           </div>
         )}
 
-        {/* Buttons */}
-        <div className="space-y-2 pt-1">
-          {detectedProduct ? (
+        {scanner.status === 'error' && code === null && (
+          <p className="p-3 rounded-xl bg-white/10 text-[15px] text-slate-100">{scanner.error}</p>
+        )}
+
+        {/* Resultado */}
+        {code !== null && (
+          <div className="space-y-3">
+            {product ? (
+              <div className="p-4 rounded-2xl bg-white text-slate-900 space-y-1">
+                <p className="text-[13px] font-bold text-emerald-700">Encontrado · {code}</p>
+                <p className="text-lg font-black leading-tight">{product.name}</p>
+                <div className="flex items-baseline justify-between pt-1">
+                  <span className="text-[14px] text-slate-600">
+                    Quedan {formatUnitPlural(product.stock, product.unit)}
+                  </span>
+                  <span className="text-2xl font-black tabular-nums">{formatCurrency(product.price)}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-2xl bg-white text-slate-900">
+                <p className="text-[13px] font-bold text-red-700">Código {code}</p>
+                <p className="text-base font-bold">Este código no está en tus productos.</p>
+                <p className="text-[14px] text-slate-600">Puedes crearlo en Productos → Nuevo producto.</p>
+              </div>
+            )}
+
+            {product && (
+              <button
+                onClick={addAndContinue}
+                className="w-full min-h-[56px] rounded-2xl bg-ambar hover:bg-ambar-hover text-espresso text-base font-black flex items-center justify-center gap-2"
+              >
+                <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+                Agregar y seguir escaneando
+              </button>
+            )}
             <button
-              onClick={handleAddAndClose}
-              className="w-full min-h-[46px] bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-black text-xs rounded-xl flex items-center justify-center gap-2 shadow-lg transition"
+              onClick={() => setCode(null)}
+              className="w-full min-h-[48px] rounded-2xl bg-white/10 hover:bg-white/15 text-white text-base font-bold"
             >
-              <ShoppingCart className="w-4 h-4" />
-              <span>AGREGAR AL TICKET Y CONTINUAR</span>
+              {product ? 'No agregar, escanear otro' : 'Escanear otro'}
             </button>
-          ) : (
-            <p className="text-xs text-slate-400 animate-pulse">
-              Apunta la cámara al empaque...
-            </p>
-          )}
+          </div>
+        )}
 
-          <button
-            onClick={onClose}
-            className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl"
-          >
-            Cerrar escáner
-          </button>
-        </div>
-
+        {/* Escribir el código a mano */}
+        {code === null && (
+          <form onSubmit={submitManual} className="space-y-2">
+            <label htmlFor="codigo-manual" className="flex items-center gap-2 text-[15px] font-bold text-slate-200">
+              <Keyboard className="w-5 h-5" aria-hidden="true" />
+              O escribe el código
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="codigo-manual"
+                inputMode="numeric"
+                autoComplete="off"
+                value={manualCode}
+                onChange={(e) => setManualCode(e.target.value)}
+                placeholder="7750123000…"
+                className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-white text-slate-900 text-base font-mono outline-none border-2 border-transparent focus:border-ambar"
+              />
+              <button
+                type="submit"
+                className="min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white text-base font-bold"
+              >
+                Buscar
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={tryDemoCode}
+              className="w-full min-h-[44px] rounded-xl text-[14px] font-bold text-slate-300 hover:text-white flex items-center justify-center gap-1.5"
+            >
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              Probar con un código de la demo
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
