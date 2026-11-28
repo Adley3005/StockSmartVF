@@ -189,7 +189,7 @@ const BodegaApp: React.FC = () => {
       />
 
       <FiadoDetailModal
-        customer={selectedCustomerForDetail}
+        customerId={selectedCustomerForDetail?.id ?? null}
         isOpen={!!selectedCustomerForDetail}
         onClose={() => setSelectedCustomerForDetail(null)}
         onOpenAbono={(cust) => setSelectedCustomerForAbono(cust)}
@@ -197,7 +197,7 @@ const BodegaApp: React.FC = () => {
       />
 
       <AbonoModal
-        customer={selectedCustomerForAbono}
+        customerId={selectedCustomerForAbono?.id ?? null}
         isOpen={!!selectedCustomerForAbono}
         onClose={() => setSelectedCustomerForAbono(null)}
       />

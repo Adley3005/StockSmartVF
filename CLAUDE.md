@@ -33,7 +33,7 @@ Antes de dar por terminado cualquier cambio, ejecuta `npm run lint` **y** `npm r
 
 ## Stack
 
-React 19 · TypeScript 5.8 · Vite 6 · Tailwind CSS 4 (plugin `@tailwindcss/vite`, sin `tailwind.config`) · `lucide-react` para íconos.
+React 19 · TypeScript 5.8 · Vite 6 · Tailwind CSS 4 (plugin `@tailwindcss/vite`, sin `tailwind.config`) · `lucide-react` para íconos. **`@types/react` y `@types/react-dom` son obligatorios**: sin ellos `npm run lint` no revisa los componentes (pasó hasta nov. 2026 y ocultó props equivocadas).
 
 Las dependencias sobrantes de la plantilla de Google AI Studio ya se eliminaron (backlog 9).
 

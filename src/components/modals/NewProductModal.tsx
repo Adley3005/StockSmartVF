@@ -148,12 +148,12 @@ export const NewProductModal: React.FC<NewProductModalProps> = ({ isOpen, onClos
 
         <div>
           <span className={labelClass}>¿Qué tipo de producto es?</span>
-          <ChoiceChips name="Tipo de producto" options={CATEGORIES} value={category} onChange={setCategory} />
+          <ChoiceChips<ProductCategory> name="Tipo de producto" options={CATEGORIES} value={category} onChange={setCategory} />
         </div>
 
         <div>
           <span className={labelClass}>Se vende por</span>
-          <ChoiceChips name="Unidad" options={UNITS} value={unit} onChange={setUnit} />
+          <ChoiceChips<UnitOfMeasure> name="Unidad" options={UNITS} value={unit} onChange={setUnit} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
