@@ -35,7 +35,7 @@ Antes de dar por terminado cualquier cambio, ejecuta `npm run lint` **y** `npm r
 
 React 19 · TypeScript 5.8 · Vite 6 · Tailwind CSS 4 (plugin `@tailwindcss/vite`, sin `tailwind.config`) · `lucide-react` para íconos.
 
-**Sobrantes de la plantilla de Google AI Studio (no se usan):** `@google/genai`, `express`, `dotenv`, `motion`, `tsx`, `@types/express`, `GEMINI_API_KEY` en `.env.example` y `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` en `metadata.json`. Se pueden eliminar.
+Las dependencias sobrantes de la plantilla de Google AI Studio ya se eliminaron (backlog 9).
 
 ## Arquitectura
 
@@ -110,7 +110,7 @@ src/
 6. ~~**Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).~~ ✅ Hecho: `FiadoCustomerPicker` (buscador sin tildes, sin preselección, confirmación al pasar el tope).
 7. ~~**Crear producto nuevo** desde la app (pedido recurrente del feedback).~~ ✅ Hecho: botón "Nuevo producto" en Productos, `NewProductModal` y `addProduct` en el contexto.
 8. ~~**Migrar a la paleta y tipografías de la marca.**~~ ✅ Hecho: `@theme` en `src/index.css` redefine `slate` (neutros cálidos) y `emerald` (verde del semáforo); tokens `espresso`, `ambar`, `crema`…; CTA en ámbar con texto espresso; fuentes `font-display` y `font-hand`.
-9. **Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.
+9. ~~**Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.~~ ✅ Hecho. Quedan 4 avisos moderados de `npm audit` en `glob`/`minimatch` (solo en el build del service worker, vía `vite-plugin-pwa`); no aplicar `audit fix --force` porque baja el plugin de versión.
 10. **Más adelante:** backend con sincronización (Firebase Firestore, con persistencia offline, o Supabase) y escáner real con cámara (`BarcodeDetector` o `@zxing/browser`). Hoy el escáner es simulado.
 
 ## Documentos de referencia
