@@ -108,7 +108,7 @@ src/
 4. ~~**Corregir `processSale`**~~ ✅ Hecho: updater puro con `deductStockFefo`.
 5. ~~**Accesibilidad:** subir textos de 10-12 px y botones de 28 px a los mínimos indicados.~~ ✅ Hecho: `text-xs` = 13 px en `@theme` (index.css), botones de ícono de 44 px.
 6. ~~**Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).~~ ✅ Hecho: `FiadoCustomerPicker` (buscador sin tildes, sin preselección, confirmación al pasar el tope).
-7. **Crear producto nuevo** desde la app (pedido recurrente del feedback).
+7. ~~**Crear producto nuevo** desde la app (pedido recurrente del feedback).~~ ✅ Hecho: botón "Nuevo producto" en Productos, `NewProductModal` y `addProduct` en el contexto.
 8. **Migrar a la paleta y tipografías de la marca.**
 9. **Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.
 10. **Más adelante:** backend con sincronización (Firebase Firestore, con persistencia offline, o Supabase) y escáner real con cámara (`BarcodeDetector` o `@zxing/browser`). Hoy el escáner es simulado.

@@ -17,6 +17,7 @@ import {
   PackageMinus,
   Sparkles,
   ChevronDown,
+  PackagePlus,
   X
 } from 'lucide-react';
 import { formatCurrency, getStockStatus, getExpiryDetails, formatDateShort } from '../../utils/helpers';
@@ -24,6 +25,7 @@ import { formatCurrency, getStockStatus, getExpiryDetails, formatDateShort } fro
 interface ProductsViewProps {
   onOpenReceiveStock: (product: Product) => void;
   onOpenStockCount: () => void;
+  onOpenNewProduct: () => void;
   onOpenMermaModal: (product: Product) => void;
   onOpenEditModal: (product: Product) => void;
 }
@@ -31,6 +33,7 @@ interface ProductsViewProps {
 export const ProductsView: React.FC<ProductsViewProps> = ({
   onOpenReceiveStock,
   onOpenStockCount,
+  onOpenNewProduct,
   onOpenMermaModal,
   onOpenEditModal
 }) => {
@@ -176,7 +179,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              aria-label="Borrar búsqueda"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600"
             >
               <X className="w-4 h-4" />
             </button>
@@ -186,11 +190,18 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         {/* Action: Flujo Guiado "Contar stock" */}
         <div className="flex items-center gap-2">
           <button
+            onClick={onOpenNewProduct}
+            className="flex-1 md:flex-none min-h-[46px] px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-900 border-2 border-slate-300 font-extrabold text-sm rounded-2xl transition flex items-center justify-center gap-2"
+          >
+            <PackagePlus className="w-5 h-5" aria-hidden="true" />
+            <span>Nuevo producto</span>
+          </button>
+          <button
             onClick={onOpenStockCount}
             className="flex-1 md:flex-none min-h-[46px] px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-sm transition flex items-center justify-center gap-2"
           >
             <ClipboardCheck className="w-4 h-4 text-emerald-400" />
-            <span>Contar stock (Guiado)</span>
+            <span>Contar stock</span>
           </button>
         </div>
 

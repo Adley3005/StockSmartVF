@@ -20,6 +20,7 @@ import { MermaModal } from './components/modals/MermaModal';
 import { EditProductModal } from './components/modals/EditProductModal';
 import { NewCustomerModal } from './components/modals/NewCustomerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
+import { NewProductModal } from './components/modals/NewProductModal';
 
 import { Product, CustomerFiado } from './types';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
@@ -35,6 +36,7 @@ const BodegaApp: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<'settings' | 'plans'>('settings');
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
+  const [isNewProductModalOpen, setIsNewProductModalOpen] = useState(false);
 
   // Item specific modals
   const [selectedProductForReceive, setSelectedProductForReceive] = useState<Product | null>(null);
@@ -85,6 +87,7 @@ const BodegaApp: React.FC = () => {
               <ProductsView
                 onOpenReceiveStock={(prod) => setSelectedProductForReceive(prod)}
                 onOpenStockCount={() => setIsStockCountModalOpen(true)}
+                onOpenNewProduct={() => setIsNewProductModalOpen(true)}
                 onOpenMermaModal={(prod) => setSelectedProductForMerma(prod)}
                 onOpenEditModal={(prod) => setSelectedProductForEdit(prod)}
               />
@@ -156,6 +159,11 @@ const BodegaApp: React.FC = () => {
         onClose={() => setIsSettingsModalOpen(false)}
         initialTab={settingsInitialTab}
       />
+
+      {/* Se monta solo al abrirse para que empiece vacío cada vez */}
+      {isNewProductModalOpen && (
+        <NewProductModal isOpen onClose={() => setIsNewProductModalOpen(false)} />
+      )}
 
       <NewCustomerModal
         isOpen={isNewCustomerModalOpen}

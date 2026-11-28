@@ -7,7 +7,9 @@ import {
   PaymentMethod, 
   ActiveTab, 
   StockAdjustmentRecord,
-  Lot
+  Lot,
+  ProductCategory,
+  UnitOfMeasure
 } from '../types';
 import { INITIAL_PRODUCTS, INITIAL_CUSTOMERS, createSeedSales } from '../data/mockData';
 import { 
@@ -69,6 +71,7 @@ interface BodegaContextType {
   fiadosSummary: { totalDebt: number; debtorCount: number; overLimitCount: number };
   registerAbono: (customerId: string, amount: number, method: PaymentMethod) => { changeDue: number };
   addCustomer: (name: string, reference: string, phone: string, creditLimit: number) => void;
+  addProduct: (data: NewProductInput) => { ok: boolean; error?: string };
   updateCreditLimit: (customerId: string, newLimit: number) => void;
 
   // System, Offline & Backup
@@ -92,6 +95,18 @@ interface BodegaContextType {
   toastAlert: { id: string; message: string; type: 'info' | 'warning' | 'success' | 'danger' } | null;
   showToast: (message: string, type?: 'info' | 'warning' | 'success' | 'danger') => void;
   clearToast: () => void;
+}
+
+export interface NewProductInput {
+  name: string;
+  category: ProductCategory;
+  unit: UnitOfMeasure;
+  price: number;
+  cost: number;
+  minStock: number;
+  barcode: string;
+  initialStock: number;
+  expiryDate: string; // obligatorio si initialStock > 0
 }
 
 const STORAGE_KEY = 'stocksmart_app_data_v2';
@@ -788,6 +803,45 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   };
 
   // Add Customer
+  // Crear producto nuevo. Si entra con stock, se crea su primer lote (exige vencimiento).
+  const addProduct = (data: NewProductInput): { ok: boolean; error?: string } => {
+    const name = data.name.trim().replace(/s+/g, ' ');
+    const barcode = data.barcode.trim();
+    if (!name) return { ok: false, error: 'Escribe el nombre del producto.' };
+    if (data.price <= 0) return { ok: false, error: 'El precio de venta debe ser mayor que 0.' };
+    if (data.initialStock > 0 && !data.expiryDate) {
+      return { ok: false, error: 'Si entra con stock, indica la fecha de vencimiento.' };
+    }
+    if (products.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+      return { ok: false, error: `Ya existe "${name}". Búscalo en la lista.` };
+    }
+    if (barcode && products.some((p) => p.barcode === barcode)) {
+      return { ok: false, error: 'Ese código de barras ya es de otro producto.' };
+    }
+
+    const id = `prod-${Date.now()}`;
+    const today = getTodayISO();
+    const lots: Lot[] = data.initialStock > 0
+      ? [{ id: `${id}-l1`, quantity: data.initialStock, expiryDate: data.expiryDate, receivedAt: today }]
+      : [];
+    const newProduct: Product = {
+      id,
+      name,
+      category: data.category,
+      unit: data.unit,
+      price: data.price,
+      cost: data.cost,
+      stock: data.initialStock,
+      minStock: data.minStock,
+      barcode,
+      expiryDate: data.expiryDate,
+      lots
+    };
+    setProducts((prev) => [newProduct, ...prev]);
+    showToast(`"${name}" agregado a tus productos.`, 'success');
+    return { ok: true };
+  };
+
   const addCustomer = (name: string, reference: string, phone: string, creditLimit: number) => {
     const newCustomer: CustomerFiado = {
       id: `cust-${Date.now()}`,
@@ -926,6 +980,7 @@ export const BodegaProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         fiadosSummary,
         registerAbono,
         addCustomer,
+        addProduct,
         updateCreditLimit,
         isOnline,
         toggleOnline,
