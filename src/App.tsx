@@ -71,9 +71,7 @@ const BodegaApp: React.FC = () => {
             {activeTab === 'hoy' && (
               <TodayView
                 onOpenSupplierOrder={() => setIsSupplierModalOpen(true)}
-                onOpenRetireModal={(productId) => {
-                  // Handled in TodayView
-                }}
+                onOpenRetireModal={(prod) => setSelectedProductForMerma(prod)}
               />
             )}
 

@@ -53,23 +53,23 @@ export const Navigation: React.FC<NavigationProps> = ({
       label: 'HOY',
       shortLabel: 'Hoy',
       subtitle: 'Dashboard y Alertas',
-      icon: <Sun className="w-5 h-5" />
+      icon: <Sun className="w-6 h-6" />
     },
     {
       id: 'vender',
       label: 'VENDER',
       shortLabel: 'Vender',
       subtitle: 'Mostrador y Cobro Rápido',
-      icon: <ShoppingCart className="w-5 h-5" />,
+      icon: <ShoppingCart className="w-6 h-6" />,
       badge: cartItemsCount > 0 ? cartItemsCount : undefined,
       badgeColor: 'bg-emerald-500 text-white'
     },
     {
       id: 'productos',
       label: 'PRODUCTOS',
-      shortLabel: 'Stock',
+      shortLabel: 'Productos',
       subtitle: 'Inventario, Lotes y Mermas',
-      icon: <Boxes className="w-5 h-5" />,
+      icon: <Boxes className="w-6 h-6" />,
       badge: urgentInventoryCount > 0 ? urgentInventoryCount : undefined,
       badgeColor: 'bg-rose-600 text-white'
     },
@@ -78,7 +78,7 @@ export const Navigation: React.FC<NavigationProps> = ({
       label: 'FIADOS',
       shortLabel: 'Fiados',
       subtitle: 'Cuaderno Digital de Crédito',
-      icon: <BookOpen className="w-5 h-5" />,
+      icon: <BookOpen className="w-6 h-6" />,
       badge: fiadosSummary.overLimitCount > 0 ? fiadosSummary.overLimitCount : undefined,
       badgeColor: 'bg-rose-600 text-white'
     }
@@ -90,8 +90,8 @@ export const Navigation: React.FC<NavigationProps> = ({
       {/* MOBILE BOTTOM NAVIGATION BAR (FIXED AT BOTTOM FOR SCREENS < MD)*/}
       {/* Area táctil mínima de 50px por botón con iconos y texto      */}
       {/* ============================================================ */}
-      <nav 
-        className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-950 text-slate-400 border-t border-slate-800 z-40 px-1 py-1 shadow-2xl flex justify-around items-stretch select-none"
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-stretch select-none"
         aria-label="Navegación principal móvil"
       >
         {tabs.map((tab) => {
@@ -100,25 +100,26 @@ export const Navigation: React.FC<NavigationProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-h-[54px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all relative ${
-                isActive
-                  ? 'text-emerald-400 font-extrabold bg-slate-900 shadow-inner'
-                  : 'text-slate-400 hover:text-slate-200 font-bold active:scale-95'
-              }`}
+              aria-current={isActive ? 'page' : undefined}
+              className="flex-1 min-h-[60px] flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-slate-900"
             >
-              <div className="relative">
+              <span
+                className={`relative w-16 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-500'
+                }`}
+              >
                 {tab.icon}
                 {tab.badge !== undefined && (
-                  <span 
-                    className={`absolute -top-1.5 -right-3 text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-slate-950 shadow-sm ${
-                      tab.badgeColor || 'bg-emerald-500 text-white'
+                  <span
+                    className={`absolute -top-1 right-1.5 text-[12px] font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white ${
+                      tab.badgeColor || 'bg-emerald-600 text-white'
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
-              </div>
-              <span className="text-[11px] tracking-wide mt-0.5 font-bold">
+              </span>
+              <span className={`text-[14px] leading-none ${isActive ? 'font-black text-slate-900' : 'font-semibold text-slate-600'}`}>
                 {tab.shortLabel}
               </span>
             </button>
