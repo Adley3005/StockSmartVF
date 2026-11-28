@@ -36,9 +36,6 @@ export const Navigation: React.FC<NavigationProps> = ({
     expiryCounts,
     fiadosSummary,
     isOnline,
-    toggleOnline,
-    pendingSyncCount,
-    syncOfflineData,
     shift,
     toggleShift,
     currentDateFormatted
@@ -53,23 +50,23 @@ export const Navigation: React.FC<NavigationProps> = ({
       label: 'HOY',
       shortLabel: 'Hoy',
       subtitle: 'Dashboard y Alertas',
-      icon: <Sun className="w-5 h-5" />
+      icon: <Sun className="w-6 h-6" />
     },
     {
       id: 'vender',
       label: 'VENDER',
       shortLabel: 'Vender',
       subtitle: 'Mostrador y Cobro Rápido',
-      icon: <ShoppingCart className="w-5 h-5" />,
+      icon: <ShoppingCart className="w-6 h-6" />,
       badge: cartItemsCount > 0 ? cartItemsCount : undefined,
       badgeColor: 'bg-emerald-500 text-white'
     },
     {
       id: 'productos',
       label: 'PRODUCTOS',
-      shortLabel: 'Stock',
+      shortLabel: 'Productos',
       subtitle: 'Inventario, Lotes y Mermas',
-      icon: <Boxes className="w-5 h-5" />,
+      icon: <Boxes className="w-6 h-6" />,
       badge: urgentInventoryCount > 0 ? urgentInventoryCount : undefined,
       badgeColor: 'bg-rose-600 text-white'
     },
@@ -78,7 +75,7 @@ export const Navigation: React.FC<NavigationProps> = ({
       label: 'FIADOS',
       shortLabel: 'Fiados',
       subtitle: 'Cuaderno Digital de Crédito',
-      icon: <BookOpen className="w-5 h-5" />,
+      icon: <BookOpen className="w-6 h-6" />,
       badge: fiadosSummary.overLimitCount > 0 ? fiadosSummary.overLimitCount : undefined,
       badgeColor: 'bg-rose-600 text-white'
     }
@@ -90,8 +87,8 @@ export const Navigation: React.FC<NavigationProps> = ({
       {/* MOBILE BOTTOM NAVIGATION BAR (FIXED AT BOTTOM FOR SCREENS < MD)*/}
       {/* Area táctil mínima de 50px por botón con iconos y texto      */}
       {/* ============================================================ */}
-      <nav 
-        className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-950 text-slate-400 border-t border-slate-800 z-40 px-1 py-1 shadow-2xl flex justify-around items-stretch select-none"
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-stretch select-none"
         aria-label="Navegación principal móvil"
       >
         {tabs.map((tab) => {
@@ -100,25 +97,26 @@ export const Navigation: React.FC<NavigationProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-h-[54px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all relative ${
-                isActive
-                  ? 'text-emerald-400 font-extrabold bg-slate-900 shadow-inner'
-                  : 'text-slate-400 hover:text-slate-200 font-bold active:scale-95'
-              }`}
+              aria-current={isActive ? 'page' : undefined}
+              className="flex-1 min-h-[60px] flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-slate-900"
             >
-              <div className="relative">
+              <span
+                className={`relative w-16 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-400'
+                }`}
+              >
                 {tab.icon}
                 {tab.badge !== undefined && (
-                  <span 
-                    className={`absolute -top-1.5 -right-3 text-[10px] font-black min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-slate-950 shadow-sm ${
-                      tab.badgeColor || 'bg-emerald-500 text-white'
+                  <span
+                    className={`absolute -top-1 right-1.5 text-xs font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white ${
+                      tab.badgeColor || 'bg-emerald-600 text-white'
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
-              </div>
-              <span className="text-[11px] tracking-wide mt-0.5 font-bold">
+              </span>
+              <span className={`text-[14px] leading-none ${isActive ? 'font-black text-slate-900' : 'font-semibold text-slate-600'}`}>
                 {tab.shortLabel}
               </span>
             </button>
@@ -143,22 +141,20 @@ export const Navigation: React.FC<NavigationProps> = ({
             tabIndex={0}
             title="Ir al inicio"
           >
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-lg text-white font-black group-hover:scale-105 transition-transform shrink-0">
-              <Store className="w-6 h-6 text-white" />
-            </div>
+            <img src="/logo-toldo.svg" alt="" className="w-11 h-11 rounded-xl shrink-0 group-hover:scale-105 transition-transform" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-black tracking-tight text-white leading-none">
                   StockSmart
                 </span>
-                <span className="bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold px-1.5 py-0.2 rounded border border-emerald-500/40">
+                <span className="bg-emerald-500/20 text-emerald-300 text-xs font-extrabold px-1.5 py-0.2 rounded border border-emerald-500/40">
                   BODEGA
                 </span>
               </div>
               <p className="text-xs font-bold text-emerald-400 truncate mt-0.5">
                 Minimarket Don Pepe
               </p>
-              <p className="text-[10px] text-slate-500 truncate">
+              <p className="text-xs text-slate-400 truncate">
                 Lima, Perú · {currentDateFormatted}
               </p>
             </div>
@@ -167,10 +163,10 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* Menú Principal Section */}
           <div className="space-y-2">
             <div className="px-2 flex items-center justify-between">
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+              <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                 Menú Principal
               </span>
-              <span className="text-[10px] font-semibold text-emerald-500">
+              <span className="text-xs font-semibold text-emerald-500">
                 Don Pepe POS
               </span>
             </div>
@@ -198,8 +194,8 @@ export const Navigation: React.FC<NavigationProps> = ({
                         <div className="text-xs font-black tracking-wide leading-tight">
                           {tab.label}
                         </div>
-                        <div className={`text-[10px] truncate leading-tight mt-0.5 ${
-                          isActive ? 'text-emerald-100 font-medium' : 'text-slate-500'
+                        <div className={`text-xs truncate leading-tight mt-0.5 ${
+                          isActive ? 'text-emerald-100 font-medium' : 'text-slate-400'
                         }`}>
                           {tab.subtitle}
                         </div>
@@ -208,7 +204,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
                     {tab.badge !== undefined && (
                       <span 
-                        className={`text-[11px] font-black min-w-[22px] h-5 px-1.5 rounded-full flex items-center justify-center shrink-0 ml-1.5 shadow-sm ${
+                        className={`text-xs font-black min-w-[22px] h-5 px-1.5 rounded-full flex items-center justify-center shrink-0 ml-1.5 shadow-sm ${
                           isActive 
                             ? 'bg-white text-emerald-800' 
                             : tab.badgeColor || 'bg-slate-800 text-white border border-slate-700'
@@ -226,7 +222,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           {/* Quick Action Tools in Desktop Sidebar */}
           <div className="pt-3 border-t border-slate-800/80 space-y-2">
             <div className="px-2">
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+              <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                 Herramientas Rápidas
               </span>
             </div>
@@ -239,7 +235,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <Truck className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
                 <span>Pedido al Proveedor</span>
               </div>
-              <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30">
+              <span className="text-xs font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30">
                 Sugerido
               </span>
             </button>
@@ -267,35 +263,12 @@ export const Navigation: React.FC<NavigationProps> = ({
         {/* Bottom Shift & Sync Controls in Sidebar */}
         <div className="p-4 border-t border-slate-800 bg-slate-950/40 space-y-3">
           
-          {/* Connection status toggle */}
-          <div className="flex items-center justify-between text-xs bg-slate-900 p-2.5 rounded-xl border border-slate-800">
-            <button
-              onClick={toggleOnline}
-              className="flex items-center gap-2 text-left font-bold"
-              title="Alternar modo en línea / sin conexión"
-            >
-              <span className={`w-2.5 h-2.5 rounded-full ${
-                isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`} />
-              <span className={isOnline ? 'text-emerald-300' : 'text-amber-300'}>
-                {isOnline ? 'En línea' : 'Sin conexión'}
-              </span>
-            </button>
-
-            {pendingSyncCount > 0 && isOnline ? (
-              <button
-                onClick={syncOfflineData}
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-2 py-0.5 rounded-md text-[10px] font-black flex items-center gap-1 shadow transition"
-                title="Sincronizar ventas pendientes"
-              >
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                <span>{pendingSyncCount} pend.</span>
-              </button>
-            ) : (
-              <span className="text-[10px] text-slate-500 font-mono">
-                {isOnline ? 'Sincronizado' : `${pendingSyncCount} pendientes`}
-              </span>
-            )}
+          {/* Estado real de la conexión */}
+          <div role="status" className="flex items-center gap-2 text-xs bg-slate-900 p-2.5 rounded-xl border border-slate-800 font-bold">
+            <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
+            <span className={isOnline ? 'text-emerald-300' : 'text-amber-300'}>
+              {isOnline ? 'En línea' : 'Sin internet · se guarda en este equipo'}
+            </span>
           </div>
 
           {/* Turno toggle button */}
@@ -308,10 +281,10 @@ export const Navigation: React.FC<NavigationProps> = ({
               <UserCheck className="w-3.5 h-3.5 text-amber-400" />
               <span>Turno {shift}</span>
             </div>
-            <span className="text-[10px] text-slate-500 underline">Cambiar</span>
+            <span className="text-xs text-slate-400 underline">Cambiar</span>
           </button>
 
-          <div className="text-[10px] text-slate-500 text-center pt-1">
+          <div className="text-xs text-slate-400 text-center pt-1">
             <span>StockSmart Bodega · v2.5 Lima</span>
           </div>
         </div>

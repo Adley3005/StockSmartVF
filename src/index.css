@@ -1,10 +1,73 @@
 @import "tailwindcss";
 
+/* ================================================================
+   MARCA STOCKSMART
+   Paleta: Espresso #3B2A1E · Cacao #6B4A33 · Caramelo #B07A4F (#8A5A3B como texto)
+           Ámbar #D9A441 (CTA, con texto espresso) · Crema #F6EFDF
+   Semáforo: rojo #C8372D · ámbar #D9A441 · verde #4C8A4F
+   Las escalas slate y emerald se redefinen para que toda la app tome la marca
+   sin cambiar cada clase: slate = neutros cálidos (crema → espresso),
+   emerald = verde del semáforo. Contraste AA revisado con texto sobre blanco.
+   ================================================================ */
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --color-espresso: #3B2A1E;
+  --color-cacao: #6B4A33;
+  --color-caramelo: #B07A4F;
+  --color-caramelo-texto: #8A5A3B;
+  --color-ambar: #D9A441;
+  --color-ambar-hover: #C99232;
+  --color-crema: #F6EFDF;
+  --color-semaforo-rojo: #C8372D;
+  --color-semaforo-ambar: #D9A441;
+  --color-semaforo-verde: #4C8A4F;
+
+  --color-slate-50: #FBF7EF;
+  --color-slate-100: #F6EFDF;
+  --color-slate-200: #EADFCB;
+  --color-slate-300: #D8C8AE;
+  --color-slate-400: #A8957C;
+  --color-slate-500: #7A6754;
+  --color-slate-600: #64503F;
+  --color-slate-700: #4F3D2F;
+  --color-slate-800: #45332A;
+  --color-slate-900: #3B2A1E;
+  --color-slate-950: #2A1D14;
+
+  --color-emerald-50: #EFF6EF;
+  --color-emerald-100: #DCEBDC;
+  --color-emerald-200: #BCD9BD;
+  --color-emerald-300: #93C095;
+  --color-emerald-400: #6AA56D;
+  --color-emerald-500: #4C8A4F;
+  --color-emerald-600: #3E7541;
+  --color-emerald-700: #335F36;
+  --color-emerald-800: #2A4D2C;
+  --color-emerald-900: #223F24;
+  --color-emerald-950: #132414;
+
+  --color-teal-400: #D9A441;
+  --color-teal-500: #B07A4F;
+
+  --color-red-600: #C8372D;
+}
+
 @layer base {
-  /* Enforce minimum body text size of 16px as required by the brief */
+  /* Texto del cuerpo de 16 px como mínimo */
   body {
     font-size: 16px;
     line-height: 1.5;
+    font-family: var(--font-sans);
+  }
+
+  /* Títulos con Bricolage Grotesque 800 */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -26,4 +89,28 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Accesibilidad (público de 25 a 55+ años): el texto más pequeño de la app es 13 px.
+   Tailwind trae text-xs = 12 px; aquí se sube a 13 px para toda la app. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+}
+
+/* Entrada suave de las tarjetas al cambiar de góndola */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise {
+  animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Si el sistema pide menos movimiento, no se anima nada */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-laser {
+    animation: none;
+  }
 }

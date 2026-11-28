@@ -2,18 +2,25 @@
 <html lang="es" class="h-full">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>StockSmart - Gestión de Bodegas y Minimarkets</title>
+  <!-- PWA: íconos y color de la barra del sistema (el manifest lo inyecta vite-plugin-pwa) -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/logo-toldo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+  <meta name="theme-color" content="#3B2A1E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="StockSmart" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Asistente digital de inventarios, ventas rápidas de mostrador y control de fiados para bodegas y minimarkets de Lima, Perú." />
   <meta property="og:title" content="StockSmart - Gestión de Bodegas y Minimarkets" />
   <meta property="og:description" content="Asistente digital de inventarios, ventas rápidas de mostrador y control de fiados para bodegas y minimarkets de Lima, Perú." />
-  <!-- Google Fonts: Inter font for clear, accessible bodega typography -->
+  <!-- Tipografías de marca: Bricolage Grotesque (títulos), DM Sans (texto), Caveat (acentos) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600&family=DM+Sans:opsz,wght@9..40,400..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     .font-mono {
@@ -25,10 +32,10 @@
       height: 5px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: #F6EFDF;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #D8C8AE;
       border-radius: 9999px;
     }
   </style>

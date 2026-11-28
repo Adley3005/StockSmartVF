@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Logo de StockSmart: el toldo de la bodega. Paleta de marca. -->
+  <rect width="512" height="512" rx="112" fill="#F6EFDF"/>
+
+  <!-- Tienda -->
+  <rect x="124" y="250" width="264" height="150" rx="18" fill="#6B4A33"/>
+  <rect x="152" y="282" width="104" height="70" rx="10" fill="#D9A441"/>
+  <rect x="284" y="282" width="76" height="118" rx="10" fill="#F6EFDF"/>
+  <circle cx="344" cy="344" r="6" fill="#6B4A33"/>
+
+  <!-- Toldo: rayas -->
+  <rect x="96" y="148" width="64" height="72" fill="#B07A4F"/>
+  <rect x="160" y="148" width="64" height="72" fill="#FFF8EA"/>
+  <rect x="224" y="148" width="64" height="72" fill="#B07A4F"/>
+  <rect x="288" y="148" width="64" height="72" fill="#FFF8EA"/>
+  <rect x="352" y="148" width="64" height="72" fill="#B07A4F"/>
+
+  <!-- Toldo: borde ondulado -->
+  <circle cx="128" cy="220" r="32" fill="#B07A4F"/>
+  <circle cx="192" cy="220" r="32" fill="#FFF8EA"/>
+  <circle cx="256" cy="220" r="32" fill="#B07A4F"/>
+  <circle cx="320" cy="220" r="32" fill="#FFF8EA"/>
+  <circle cx="384" cy="220" r="32" fill="#B07A4F"/>
+
+  <!-- Toldo: barra superior -->
+  <rect x="84" y="112" width="344" height="40" rx="14" fill="#3B2A1E"/>
+</svg>

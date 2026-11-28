@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useBodega } from '../context/BodegaContext';
+import { useAuth } from '../auth/AuthGate';
 import { 
   Store, 
   Wifi, 
@@ -11,7 +12,8 @@ import {
   Settings, 
   ChevronDown,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  LogOut
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -27,9 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { 
     isOnline, 
-    toggleOnline, 
-    pendingSyncCount, 
-    syncOfflineData, 
     shift, 
     cashier, 
     toggleShift, 
@@ -39,13 +38,14 @@ export const Header: React.FC<HeaderProps> = ({
   } = useBodega();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, cloud, signOut } = useAuth();
 
   // Friendly title per active tab for desktop top bar
   const activeTabTitles: Record<string, { title: string; subtitle: string }> = {
-    hoy: { title: 'Hoy (Dashboard)', subtitle: 'Acciones prioritarias y resumen de ventas' },
+    hoy: { title: 'Hoy', subtitle: 'Lo que toca hacer y cuánto vendiste' },
     vender: { title: 'Vender (Mostrador)', subtitle: 'Cobro rápido, lector de códigos y fiados' },
-    productos: { title: 'Productos y Stock', subtitle: 'Catálogo completo, alertas de quiebre y mermas' },
-    fiados: { title: 'Cuaderno de Fiados', subtitle: 'Límites de crédito vecinal y registro de abonos' }
+    productos: { title: 'Productos', subtitle: 'Lo que tienes, lo que falta y lo que vence' },
+    fiados: { title: 'Fiados', subtitle: 'Quién te debe, cuánto y hasta dónde fiar' }
   };
 
   const currentViewInfo = activeTabTitles[activeTab] || activeTabTitles.hoy;
@@ -58,10 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 w-full">
             <WifiOff className="w-4 h-4 text-slate-900 shrink-0" />
             <span className="truncate">
-              <strong>Modo Sin Internet:</strong> Las ventas y stock se guardan en este dispositivo.
-            </span>
-            <span className="ml-auto bg-slate-950 text-amber-300 text-xs px-2 py-0.5 rounded font-mono shrink-0">
-              {pendingSyncCount} pendientes
+              <strong>Sin internet:</strong> puedes seguir vendiendo, todo se guarda en este equipo.
             </span>
           </div>
         </div>
@@ -70,32 +67,17 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Main Header Container */}
       <div className="w-full px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
         
-        {/* Mobile: Bodega Branding & Name (< MD) */}
-        <div 
-          onClick={() => setActiveTab('hoy')} 
-          className="md:hidden flex items-center gap-2.5 cursor-pointer select-none group"
-          role="button"
-          tabIndex={0}
+        {/* Móvil: saludo y fecha, sin logos ni etiquetas extra (< MD) */}
+        <button
+          onClick={() => setActiveTab('hoy')}
+          className="md:hidden min-w-0 flex-1 text-left select-none min-h-[44px]"
+          aria-label="Ir a Hoy"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-inner text-white font-black group-hover:scale-105 transition-transform">
-            <Store className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-base font-black tracking-tight text-white leading-none">
-                StockSmart
-              </span>
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-500/40">
-                BODEGA
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium mt-0.5">
-              <span className="font-semibold text-emerald-400">Don Pepe</span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-400 text-[11px] truncate">{currentDateFormatted}</span>
-            </div>
-          </div>
-        </div>
+          <span className="block text-lg font-black tracking-tight text-white leading-tight truncate">
+            Hola, Don Pepe
+          </span>
+          <span className="block text-[13px] text-slate-300 truncate">{currentDateFormatted}</span>
+        </button>
 
         {/* Desktop: Active Module Context & Breadcrumb (>= MD) */}
         <div className="hidden md:flex items-center gap-3 select-none">
@@ -104,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 className="text-base lg:text-lg font-black tracking-tight text-white leading-none">
                 {currentViewInfo.title}
               </h1>
-              <span className="bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase">
+              <span className="bg-emerald-500/20 text-emerald-400 text-xs font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase">
                 En Vivo
               </span>
             </div>
@@ -115,42 +97,26 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right Status Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           
-          {/* Connection Toggle (En línea / Sin internet) */}
-          <button
-            onClick={toggleOnline}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition border select-none ${
+          {/* Estado real de la conexión (solo informa, no se puede cambiar) */}
+          <span
+            role="status"
+            aria-label={isOnline ? 'Con internet' : 'Sin internet'}
+            className={`min-w-[44px] min-h-[44px] justify-center flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold border select-none shrink-0 ${
               isOnline
-                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/80'
-                : 'bg-amber-950/80 border-amber-500/60 text-amber-300 hover:bg-amber-900'
+                ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+                : 'bg-amber-950/80 border-amber-500/60 text-amber-300'
             }`}
-            title="Toca para probar modo online/sin internet"
           >
-            <span 
-              className={`w-2.5 h-2.5 rounded-full ${
-                isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`} 
-            />
-            <span className="text-xs">
-              {isOnline ? 'En línea' : 'Sin internet'}
-            </span>
-            {pendingSyncCount > 0 && isOnline && (
-              <span 
-                onClick={(e) => { e.stopPropagation(); syncOfflineData(); }}
-                className="bg-emerald-500 text-slate-950 px-1.5 py-0.2 rounded-full text-[10px] font-black flex items-center gap-0.5"
-                title="Sincronizar ahora"
-              >
-                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                {pendingSyncCount}
-              </span>
-            )}
-          </button>
+            <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
+            <span className="hidden sm:inline text-xs">{isOnline ? 'En línea' : 'Sin internet'}</span>
+          </span>
 
           {/* Shift Button */}
           <button
             onClick={toggleShift}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+            className="hidden sm:flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
             title="Cambiar turno de atención"
           >
             <UserCheck className="w-3.5 h-3.5 text-amber-400" />
@@ -161,10 +127,10 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="relative">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="flex items-center gap-1.5 p-1 sm:px-2 sm:py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 p-1 sm:px-2 sm:py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition"
               aria-label="Menú de Don Pepe"
             >
-              <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs shadow-sm">
+              <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs shadow-sm">
                 DP
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
@@ -178,8 +144,10 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <div className="px-3 py-2">
                   <p className="font-extrabold text-white text-sm">Don Pepe</p>
-                  <p className="text-slate-400 text-[11px]">Dueño · Turno {shift}</p>
-                  <p className="text-emerald-400 text-[10px] mt-0.5">Plan Bodega Pro (Activo)</p>
+                  <p className="text-slate-400 text-xs">Dueño · Turno {shift}</p>
+                  <p className="text-emerald-400 text-xs mt-0.5">
+                    {cloud ? `Guardado en la nube · ${user?.email ?? ''}` : 'Guardado solo en este equipo'}
+                  </p>
                 </div>
 
                 <div className="py-1">
@@ -206,6 +174,15 @@ export const Header: React.FC<HeaderProps> = ({
                     <Settings className="w-4 h-4 text-slate-400" />
                     <span>Ajustes de la Bodega</span>
                   </button>
+                  {cloud && (
+                    <button
+                      onClick={() => signOut()}
+                      className="w-full text-left px-3 min-h-[44px] hover:bg-slate-800 flex items-center gap-2 font-semibold text-slate-300"
+                    >
+                      <LogOut className="w-4 h-4 text-slate-400" />
+                      <span>Cerrar sesión</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="py-1">

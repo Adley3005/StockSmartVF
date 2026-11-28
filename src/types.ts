@@ -34,20 +34,33 @@ export interface CartItem {
 
 export type PaymentMethod = 'Efectivo' | 'Yape' | 'Plin' | 'Fiado';
 
+/**
+ * Línea de una venta. Guarda una foto del nombre y el precio al momento de vender
+ * (no el producto completo con sus lotes): pesa poco y el ticket no cambia si luego
+ * se edita el precio.
+ */
+export interface SaleItem {
+  productId: string;
+  name: string;
+  unit: UnitOfMeasure;
+  price: number;
+  quantity: number;
+}
+
 export interface SaleTransaction {
   id: string;
   ticketNumber: string;
-  timestamp: string; // ISO string
-  items: CartItem[];
+  timestamp: string; // ISO en UTC; para "qué día fue" usar toLimaDateISO()
+  items: SaleItem[];
   total: number;
   paymentMethod: PaymentMethod;
   amountPaid?: number;
   change?: number;
   customerName?: string;
   customerId?: string;
-  synced: boolean;
   status: 'COMPLETED' | 'ANULADO';
   deducted: Record<string, number>; // Cantidad real descontada por producto
+  deductedLots?: Record<string, Lot[]>; // De qué lote salió cada unidad (para deshacer exacto)
 }
 
 export interface CustomerMovement {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BodegaProvider, useBodega } from './context/BodegaContext';
+import { AuthGate } from './auth/AuthGate';
 import { Header } from './components/Header';
 import { Navigation } from './components/Navigation';
 import { TodayView } from './components/views/TodayView';
@@ -20,12 +21,16 @@ import { MermaModal } from './components/modals/MermaModal';
 import { EditProductModal } from './components/modals/EditProductModal';
 import { NewCustomerModal } from './components/modals/NewCustomerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
+import { NewProductModal } from './components/modals/NewProductModal';
 
 import { Product, CustomerFiado } from './types';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 
 const BodegaApp: React.FC = () => {
-  const { activeTab, toastAlert, clearToast } = useBodega();
+  const { activeTab, toastAlert, clearToast, products, customers } = useBodega();
+  // Los modales reciben siempre el dato vigente (si cambió o se borró, no muestran una copia vieja)
+  const freshProduct = (p: Product | null) => (p ? products.find((x) => x.id === p.id) ?? null : null);
+  const freshCustomer = (c: CustomerFiado | null) => (c ? customers.find((x) => x.id === c.id) ?? null : null);
 
   // Modals state
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
@@ -35,6 +40,7 @@ const BodegaApp: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<'settings' | 'plans'>('settings');
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
+  const [isNewProductModalOpen, setIsNewProductModalOpen] = useState(false);
 
   // Item specific modals
   const [selectedProductForReceive, setSelectedProductForReceive] = useState<Product | null>(null);
@@ -71,9 +77,7 @@ const BodegaApp: React.FC = () => {
             {activeTab === 'hoy' && (
               <TodayView
                 onOpenSupplierOrder={() => setIsSupplierModalOpen(true)}
-                onOpenRetireModal={(productId) => {
-                  // Handled in TodayView
-                }}
+                onOpenRetireModal={(prod) => setSelectedProductForMerma(prod)}
               />
             )}
 
@@ -87,6 +91,7 @@ const BodegaApp: React.FC = () => {
               <ProductsView
                 onOpenReceiveStock={(prod) => setSelectedProductForReceive(prod)}
                 onOpenStockCount={() => setIsStockCountModalOpen(true)}
+                onOpenNewProduct={() => setIsNewProductModalOpen(true)}
                 onOpenMermaModal={(prod) => setSelectedProductForMerma(prod)}
                 onOpenEditModal={(prod) => setSelectedProductForEdit(prod)}
               />
@@ -133,74 +138,101 @@ const BodegaApp: React.FC = () => {
       )}
 
       {/* MODALS */}
-      <SupplierOrderModal
-        isOpen={isSupplierModalOpen}
-        onClose={() => setIsSupplierModalOpen(false)}
-      />
+      {isSupplierModalOpen && (
+        <SupplierOrderModal
+          isOpen={isSupplierModalOpen}
+          onClose={() => setIsSupplierModalOpen(false)}
+        />
+      )}
 
-      <StockCountModal
-        isOpen={isStockCountModalOpen}
-        onClose={() => setIsStockCountModalOpen(false)}
-      />
+      {isStockCountModalOpen && (
+        <StockCountModal
+          isOpen={isStockCountModalOpen}
+          onClose={() => setIsStockCountModalOpen(false)}
+        />
+      )}
 
-      <DesignTokensModal
-        isOpen={isDesignTokensModalOpen}
-        onClose={() => setIsDesignTokensModalOpen(false)}
-      />
+      {isDesignTokensModalOpen && (
+        <DesignTokensModal
+          isOpen={isDesignTokensModalOpen}
+          onClose={() => setIsDesignTokensModalOpen(false)}
+        />
+      )}
 
-      <BarcodeScannerModal
-        isOpen={isScannerModalOpen}
-        onClose={() => setIsScannerModalOpen(false)}
-      />
+      {/* Se monta solo al abrirse: así la cámara se apaga al cerrar */}
+      {isScannerModalOpen && (
+        <BarcodeScannerModal isOpen onClose={() => setIsScannerModalOpen(false)} />
+      )}
 
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        initialTab={settingsInitialTab}
-      />
+      {isSettingsModalOpen && (
+        <SettingsModal
+          isOpen={isSettingsModalOpen}
+          onClose={() => setIsSettingsModalOpen(false)}
+          initialTab={settingsInitialTab}
+        />
+      )}
 
-      <NewCustomerModal
-        isOpen={isNewCustomerModalOpen}
-        onClose={() => setIsNewCustomerModalOpen(false)}
-      />
+      {/* Se monta solo al abrirse para que empiece vacío cada vez */}
+      {isNewProductModalOpen && (
+        <NewProductModal isOpen onClose={() => setIsNewProductModalOpen(false)} />
+      )}
 
-      <ReceiveStockModal
-        product={selectedProductForReceive}
-        isOpen={!!selectedProductForReceive}
-        onClose={() => setSelectedProductForReceive(null)}
-      />
+      {isNewCustomerModalOpen && (
+        <NewCustomerModal
+          isOpen={isNewCustomerModalOpen}
+          onClose={() => setIsNewCustomerModalOpen(false)}
+        />
+      )}
 
-      <MermaModal
-        product={selectedProductForMerma}
-        isOpen={!!selectedProductForMerma}
-        onClose={() => setSelectedProductForMerma(null)}
-      />
+      {selectedProductForReceive && (
+        <ReceiveStockModal
+          product={freshProduct(selectedProductForReceive)}
+          isOpen={!!selectedProductForReceive}
+          onClose={() => setSelectedProductForReceive(null)}
+        />
+      )}
 
-      <EditProductModal
-        product={selectedProductForEdit}
-        isOpen={!!selectedProductForEdit}
-        onClose={() => setSelectedProductForEdit(null)}
-      />
+      {selectedProductForMerma && (
+        <MermaModal
+          product={freshProduct(selectedProductForMerma)}
+          isOpen={!!selectedProductForMerma}
+          onClose={() => setSelectedProductForMerma(null)}
+        />
+      )}
 
-      <FiadoDetailModal
-        customer={selectedCustomerForDetail}
-        isOpen={!!selectedCustomerForDetail}
-        onClose={() => setSelectedCustomerForDetail(null)}
-        onOpenAbono={(cust) => setSelectedCustomerForAbono(cust)}
-        onOpenWhatsApp={(cust) => setSelectedCustomerForWhatsApp(cust)}
-      />
+      {selectedProductForEdit && (
+        <EditProductModal
+          product={freshProduct(selectedProductForEdit)}
+          isOpen={!!selectedProductForEdit}
+          onClose={() => setSelectedProductForEdit(null)}
+        />
+      )}
 
-      <AbonoModal
-        customer={selectedCustomerForAbono}
-        isOpen={!!selectedCustomerForAbono}
-        onClose={() => setSelectedCustomerForAbono(null)}
-      />
+      {selectedCustomerForDetail && (
+        <FiadoDetailModal
+          customerId={selectedCustomerForDetail?.id ?? null}
+          isOpen={!!selectedCustomerForDetail}
+          onClose={() => setSelectedCustomerForDetail(null)}
+          onOpenAbono={(cust) => setSelectedCustomerForAbono(cust)}
+          onOpenWhatsApp={(cust) => setSelectedCustomerForWhatsApp(cust)}
+        />
+      )}
 
-      <WhatsAppReminderModal
-        customer={selectedCustomerForWhatsApp}
-        isOpen={!!selectedCustomerForWhatsApp}
-        onClose={() => setSelectedCustomerForWhatsApp(null)}
-      />
+      {selectedCustomerForAbono && (
+        <AbonoModal
+          customerId={selectedCustomerForAbono?.id ?? null}
+          isOpen={!!selectedCustomerForAbono}
+          onClose={() => setSelectedCustomerForAbono(null)}
+        />
+      )}
+
+      {selectedCustomerForWhatsApp && (
+        <WhatsAppReminderModal
+          customer={freshCustomer(selectedCustomerForWhatsApp)}
+          isOpen={!!selectedCustomerForWhatsApp}
+          onClose={() => setSelectedCustomerForWhatsApp(null)}
+        />
+      )}
 
     </div>
   );
@@ -208,8 +240,12 @@ const BodegaApp: React.FC = () => {
 
 export default function App() {
   return (
-    <BodegaProvider>
-      <BodegaApp />
-    </BodegaProvider>
+    <AuthGate>
+      {(uid) => (
+        <BodegaProvider uid={uid}>
+          <BodegaApp />
+        </BodegaProvider>
+      )}
+    </AuthGate>
   );
 }

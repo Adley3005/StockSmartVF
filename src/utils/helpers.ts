@@ -4,12 +4,47 @@ import { Product, StockStatus, ExpiryStatus, CustomerFiado } from '../types';
  * Fecha única del sistema basada en zona horaria peruana
  */
 export function getTodayISO(): string {
-  // ISO format YYYY-MM-DD
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+  return toLimaDateISO(new Date());
+}
+
+/**
+ * Fecha (YYYY-MM-DD) de un instante en la zona de Lima, sin importar la zona del equipo.
+ * Las ventas guardan la hora en UTC: una venta a las 8 p. m. en Lima es 01:00 del día
+ * siguiente en UTC, así que no se puede comparar el texto del timestamp con "hoy".
+ */
+export function toLimaDateISO(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  // en-CA formatea como YYYY-MM-DD
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(d);
+}
+
+/** Instante (ISO en UTC) de una hora del día en Lima. Lima es UTC-5 todo el año (sin horario de verano). */
+export function limaTimeToISO(dayISO: string, hour: number, minute = 0): string {
+  const [y, m, d] = dayISO.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hour + 5, minute)).toISOString();
+}
+
+/**
+ * Suma (o resta, si n es negativo) días a una fecha ISO (YYYY-MM-DD).
+ * Devuelve otra fecha ISO. Trabaja con la fecha local para no correrse por la zona horaria.
+ */
+export function addDays(isoDate: string, n: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const date = new Date(y, m - 1, d + n);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/** Normaliza texto para buscar sin importar tildes ni mayúsculas ("Lácteos" = "lacteos"). */
+export function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export function formatLongDate(date = new Date()): string {
@@ -17,7 +52,8 @@ export function formatLongDate(date = new Date()): string {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'America/Lima'
   };
   const str = date.toLocaleDateString('es-PE', options);
   // Capitalize first letter
@@ -161,4 +197,28 @@ export function getCustomerLastPaymentDays(customer: CustomerFiado): number {
   const latestAbono = abonos[0]; // están ordenados del más reciente al más antiguo
   const daysDiff = getDaysDifference(latestAbono.date, getTodayISO());
   return Math.max(0, Math.abs(daysDiff));
+}
+
+export type FiadoStatus = 'Pasó su tope' | 'Cerca del tope' | 'Al día' | 'Sin deuda';
+
+/**
+ * Estado del fiado de un vecino (un solo criterio para toda la app):
+ * pasó su tope (> 100 %), cerca del tope (≥ 80 %), al día, o sin deuda.
+ */
+export function getFiadoStatus(customer: CustomerFiado): FiadoStatus {
+  if (customer.balance <= 0) return 'Sin deuda';
+  if (customer.balance > customer.creditLimit) return 'Pasó su tope';
+  if (customer.balance >= customer.creditLimit * 0.8) return 'Cerca del tope';
+  return 'Al día';
+}
+
+/** Deja solo los dígitos de un celular peruano (quita espacios, guiones y el +51). */
+export function normalizePhone(phone: string): string {
+  const digits = (phone || '').replace(/\D/g, '');
+  return digits.length === 11 && digits.startsWith('51') ? digits.slice(2) : digits;
+}
+
+/** Celular peruano válido: 9 dígitos que empiezan con 9. */
+export function isValidPeruMobile(phone: string): boolean {
+  return /^9\d{8}$/.test(normalizePhone(phone));
 }

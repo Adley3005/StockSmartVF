@@ -24,7 +24,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
 
   // Quantities editable by user, re-initialized whenever modal opens
   const [orderQuantities, setOrderQuantities] = useState<Record<string, number>>({});
-  const [supplierPhone, setSupplierPhone] = useState<string>('987112233');
+  const [supplierPhone, setSupplierPhone] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -121,7 +121,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -133,7 +133,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
             <span>Celular proveedor:</span>
           </span>
           <div className="relative w-44">
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-[11px]">+51</span>
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs">+51</span>
             <input
               type="tel"
               value={supplierPhone}
@@ -170,7 +170,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
                       <span className="text-xs font-black text-slate-900">
                         {product.name}
                       </span>
-                      <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${
+                      <span className={`text-xs font-black px-1.5 py-0.5 rounded ${
                         isAgotado ? 'bg-red-200 text-red-900' : 'bg-amber-200 text-amber-950'
                       }`}>
                         {isAgotado ? 'AGOTADO (0)' : 'STOCK BAJO'}
@@ -184,11 +184,11 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
 
                   {/* Quantity editor */}
                   <div className="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 shadow-xs self-end sm:self-auto">
-                    <span className="text-[11px] font-bold text-slate-500">Pedir:</span>
+                    <span className="text-xs font-bold text-slate-500">Pedir:</span>
                     <button
                       type="button"
                       onClick={() => handleQtyChange(product.id, -1)}
-                      className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold active:scale-95 cursor-pointer"
+                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold active:scale-95 cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -198,7 +198,7 @@ export const SupplierOrderModal: React.FC<SupplierOrderModalProps> = ({ isOpen, 
                     <button
                       type="button"
                       onClick={() => handleQtyChange(product.id, 1)}
-                      className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold active:scale-95 cursor-pointer"
+                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-bold active:scale-95 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>

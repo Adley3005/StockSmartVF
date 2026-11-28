@@ -116,7 +116,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -126,7 +126,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
           {categories.map((cat, idx) => (
             <div
               key={cat}
-              className={`flex-1 text-center py-1.5 rounded-lg font-bold text-[11px] truncate transition ${
+              className={`flex-1 text-center py-1.5 rounded-lg font-bold text-xs truncate transition ${
                 !isReviewStep && currentCategoryIndex === idx
                   ? 'bg-emerald-600 text-white'
                   : idx < currentCategoryIndex || isReviewStep
@@ -138,7 +138,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
             </div>
           ))}
           <div
-            className={`flex-1 text-center py-1.5 rounded-lg font-bold text-[11px] truncate transition ${
+            className={`flex-1 text-center py-1.5 rounded-lg font-bold text-xs truncate transition ${
               isReviewStep ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'
             }`}
           >
@@ -154,7 +154,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
                 <p className="font-bold text-slate-800">
                   Estás en: {currentCategory} ({categoryProducts.length} productos)
                 </p>
-                <p className="text-[11px] mt-0.5">
+                <p className="text-xs mt-0.5">
                   Modifica solo si la cantidad física en la estantería difiere del sistema.
                 </p>
               </div>
@@ -173,7 +173,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
                   >
                     <div className="flex-1 truncate">
                       <p className="text-xs font-bold text-slate-900 truncate">{p.name}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-slate-500">
                         Sistema: <strong className="font-mono text-slate-800">{formatUnitPlural(p.stock, p.unit)}</strong>
                       </p>
                     </div>
@@ -204,7 +204,7 @@ export const StockCountModal: React.FC<StockCountModalProps> = ({ isOpen, onClos
                       </div>
 
                       {diff !== 0 && (
-                        <span className={`text-[10px] font-black px-2 py-1 rounded-lg ${
+                        <span className={`text-xs font-black px-2 py-1 rounded-lg ${
                           diff > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                         }`}>
                           {diff > 0 ? `+${diff}` : diff}

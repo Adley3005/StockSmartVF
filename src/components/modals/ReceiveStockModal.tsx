@@ -21,6 +21,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
 
   const [quantity, setQuantity] = useState<number>(12);
   const [newExpiryDate, setNewExpiryDate] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (product) {
@@ -45,7 +46,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
 
   const handleConfirm = () => {
     if (!newExpiryDate) {
-      alert('Por favor ingrese la fecha de vencimiento que figura en el empaque del nuevo lote.');
+      setError('Escribe la fecha de vencimiento que figura en el empaque.');
       return;
     }
     if (quantity > 0) {
@@ -71,11 +72,11 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
               <h3 className="text-sm font-black text-slate-900">
                 Recibir Mercadería
               </h3>
-              <p className="text-[11px] text-slate-500">Ingreso de nuevo lote del proveedor</p>
+              <p className="text-xs text-slate-500">Ingreso de nuevo lote del proveedor</p>
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 rounded-xl" aria-label="Cerrar">
+          <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -87,14 +88,14 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>Atención: {product.stock} {product.unit}s vencidas en góndola</span>
             </div>
-            <p className="text-[11px] text-rose-800 leading-snug">
+            <p className="text-xs text-rose-800 leading-snug">
               El nuevo lote no ocultará los productos vencidos. Recuerda retirarlos de venta registrando una merma.
             </p>
             {onOpenMermaForProduct && (
               <button
                 type="button"
                 onClick={() => { onClose(); onOpenMermaForProduct(product); }}
-                className="text-[11px] font-bold text-rose-950 underline mt-1"
+                className="text-xs font-bold text-rose-950 underline mt-1"
               >
                 Dar de baja producto vencido ahora
               </button>
@@ -147,17 +148,17 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
             <label className="block text-xs font-bold text-slate-700">
               Fecha de vencimiento en empaque:
             </label>
-            <span className="text-[10px] text-emerald-700 font-bold">*Requerido</span>
+            <span className="text-xs text-emerald-700 font-bold">*Requerido</span>
           </div>
           <input
             type="date"
             required
             value={newExpiryDate}
-            onChange={(e) => setNewExpiryDate(e.target.value)}
+            onChange={(e) => { setNewExpiryDate(e.target.value); setError(null); }}
             className="w-full p-2.5 bg-white text-xs font-bold font-mono rounded-xl border-2 border-slate-300 outline-none focus:border-emerald-600 text-center text-sm"
           />
           {newExpiryDate && (
-            <p className="text-[11px] text-slate-500 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               Vence el: <strong>{formatDateShort(newExpiryDate)}</strong>
             </p>
           )}
@@ -170,6 +171,10 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
             {product.stock + quantity} {product.unit}
           </span>
         </div>
+
+        {error && (
+          <p role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[14px] font-bold text-red-900">{error}</p>
+        )}
 
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2 pt-1">

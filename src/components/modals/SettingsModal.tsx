@@ -9,8 +9,15 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, initialTab = 'settings' }) => {
-  const { shift, cashier, toggleShift, showToast } = useBodega();
+  const { shift, cashier, toggleShift, showToast, resetToDemoData } = useBodega();
   const [activeSubTab, setActiveSubTab] = React.useState<'settings' | 'plans'>(initialTab);
+  const [confirmingReset, setConfirmingReset] = React.useState(false);
+
+  const handleConfirmReset = () => {
+    resetToDemoData();
+    setConfirmingReset(false);
+    onClose();
+  };
 
   React.useEffect(() => {
     setActiveSubTab(initialTab);
@@ -36,7 +43,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             </div>
           </div>
 
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
+          <button onClick={onClose} aria-label="Cerrar" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -64,7 +71,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
         {activeSubTab === 'settings' ? (
           <div className="space-y-3 text-xs">
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-500 uppercase tracking-wide text-[10px]">Negocio</span>
+              <span className="font-bold text-slate-500 uppercase tracking-wide text-xs">Negocio</span>
               <p className="text-sm font-black text-slate-900">Minimarket Don Pepe</p>
               <p className="text-slate-600">RUC: 10452389101 · Los Olivos, Lima</p>
             </div>
@@ -77,7 +84,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
 
               <button
                 onClick={toggleShift}
-                className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-xl active:scale-95 transition"
+                className="min-h-[44px] px-4 bg-slate-900 text-white font-bold rounded-xl active:scale-95 transition"
               >
                 Alternar
               </button>
@@ -88,9 +95,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Base de Datos Offline-First</span>
               </p>
-              <p className="text-slate-600 text-[11px]">
+              <p className="text-slate-600 text-xs">
                 Tu información se almacena de forma segura en la memoria de este celular. No necesitas wifi para seguir cobrando en la bodega.
               </p>
+            </div>
+
+            {/* Restablecer demo: acción destructiva, va al final y pide confirmación */}
+            <div className="p-3 bg-red-50 rounded-2xl border border-red-200 space-y-2">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Restablecer datos de demo</p>
+                <p className="text-[13px] text-slate-600 mt-0.5">
+                  Borra tus ventas, fiados y cambios de stock, y vuelve a cargar los productos de ejemplo con fechas de hoy.
+                </p>
+              </div>
+
+              {confirmingReset ? (
+                <div className="space-y-2">
+                  <p className="text-[13px] font-bold text-red-800">¿Seguro? Esto no se puede deshacer.</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setConfirmingReset(false)}
+                      className="flex-1 min-h-[44px] bg-white border border-slate-300 text-slate-800 font-bold text-sm rounded-xl"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      onClick={handleConfirmReset}
+                      className="flex-1 min-h-[44px] bg-[#C8372D] text-white font-bold text-sm rounded-xl active:scale-95 transition"
+                    >
+                      Sí, borrar todo
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmingReset(true)}
+                  className="w-full min-h-[44px] bg-white border border-red-300 text-red-800 font-bold text-sm rounded-xl active:scale-95 transition"
+                >
+                  Restablecer datos de demo
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -98,13 +142,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, i
             {/* Bodega Pro active */}
             <div className="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+                <span className="bg-emerald-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
                   PLAN ACTUAL
                 </span>
                 <span className="font-mono font-black text-sm text-emerald-900">S/ 39 / mes</span>
               </div>
               <h4 className="text-sm font-black text-slate-900">Bodega Pro (Ilimitado)</h4>
-              <ul className="space-y-1 text-slate-700 text-[11px]">
+              <ul className="space-y-1 text-slate-700 text-xs">
                 <li className="flex items-center gap-1.5">✓ Cuaderno de fiados con avisos por WhatsApp</li>
                 <li className="flex items-center gap-1.5">✓ Modo sin internet para cuando se corta la señal</li>
                 <li className="flex items-center gap-1.5">✓ Alertas automáticas de vencimiento a 7 días</li>
