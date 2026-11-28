@@ -107,7 +107,7 @@ src/
 3. ~~**PWA instalable**~~ ✅ Hecho con `vite-plugin-pwa` (config en `vite.config.ts`). Logo en `public/logo-toldo.svg`; si cambia, regenera los íconos con `npm run generate-pwa-assets`. El service worker solo funciona en el build (`npm run build && npm run preview`), no en `npm run dev`.
 4. ~~**Corregir `processSale`**~~ ✅ Hecho: updater puro con `deductStockFefo`.
 5. ~~**Accesibilidad:** subir textos de 10-12 px y botones de 28 px a los mínimos indicados.~~ ✅ Hecho: `text-xs` = 13 px en `@theme` (index.css), botones de ícono de 44 px.
-6. **Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).
+6. ~~**Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).~~ ✅ Hecho: `FiadoCustomerPicker` (buscador sin tildes, sin preselección, confirmación al pasar el tope).
 7. **Crear producto nuevo** desde la app (pedido recurrente del feedback).
 8. **Migrar a la paleta y tipografías de la marca.**
 9. **Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.

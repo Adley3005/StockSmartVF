@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useBodega } from '../../context/BodegaContext';
+import { FiadoCustomerPicker } from '../sell/FiadoCustomerPicker';
 import { Product, PaymentMethod } from '../../types';
 import { 
   Search, 
@@ -51,7 +52,9 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
   // Payment form state
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Efectivo');
   const [cashGiven, setCashGiven] = useState<string>('');
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>(customers[0]?.id || '');
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  // Si el fiado pasa el tope del vecino, hay que confirmarlo antes de anotar
+  const [confirmOverLimit, setConfirmOverLimit] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Quantity modal for long-press / edit
@@ -109,8 +112,24 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
 
   // Selected customer for Fiado details
   const selectedCustomer = customers.find((c) => c.id === selectedCustomerId);
-  const remainingCreditBeforeSale = selectedCustomer ? selectedCustomer.creditLimit - selectedCustomer.balance : 0;
   const willExceedLimit = selectedCustomer ? (selectedCustomer.balance + cartTotal) > selectedCustomer.creditLimit : false;
+  // El fiado no se puede anotar sin vecino, ni pasando el tope sin confirmar
+  const fiadoBlockedReason =
+    paymentMethod !== 'Fiado' ? null
+    : !selectedCustomer ? 'Elige a qué vecino se le anota.'
+    : willExceedLimit && !confirmOverLimit ? 'Confirma que quieres anotar aunque pase su tope.'
+    : null;
+
+  const fiadoPanel = (
+    <FiadoCustomerPicker
+      customers={customers}
+      selectedCustomerId={selectedCustomerId}
+      onSelect={setSelectedCustomerId}
+      cartTotal={cartTotal}
+      confirmOverLimit={confirmOverLimit}
+      onConfirmOverLimitChange={setConfirmOverLimit}
+    />
+  );
 
   // Handler for fast add
   const handleCardClick = (product: Product) => {
@@ -147,7 +166,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
   };
 
   const handleProcessSale = async () => {
-    if (cart.length === 0 || isProcessing) return;
+    if (cart.length === 0 || isProcessing || fiadoBlockedReason) return;
     setIsProcessing(true);
 
     try {
@@ -155,6 +174,8 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
       await processSale(paymentMethod, finalPaid, paymentMethod === 'Fiado' ? selectedCustomerId : undefined);
       setIsCheckoutDrawerOpen(false);
       setCashGiven('');
+      setSelectedCustomerId('');
+      setConfirmOverLimit(false);
     } finally {
       setIsProcessing(false);
     }
@@ -565,12 +586,8 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               setCashGiven,
               handleAddCash,
               changeDue,
-              selectedCustomerId,
-              setSelectedCustomerId,
-              customers,
-              selectedCustomer,
-              remainingCreditBeforeSale,
-              willExceedLimit,
+              fiadoPanel,
+              fiadoBlockedReason,
               isExactOrSufficientCash,
               handleProcessSale,
               isProcessing,
@@ -627,7 +644,8 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               </div>
               <button
                 onClick={() => setIsCheckoutDrawerOpen(false)}
-                className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                aria-label="Cerrar"
+                className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -674,12 +692,8 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               setCashGiven,
               handleAddCash,
               changeDue,
-              selectedCustomerId,
-              setSelectedCustomerId,
-              customers,
-              selectedCustomer,
-              remainingCreditBeforeSale,
-              willExceedLimit,
+              fiadoPanel,
+              fiadoBlockedReason,
               isExactOrSufficientCash,
               handleProcessSale,
               isProcessing,
@@ -760,12 +774,8 @@ function renderCheckoutForm(
   setCashGiven: (v: string) => void,
   handleAddCash: (a: number) => void,
   changeDue: number,
-  selectedCustomerId: string,
-  setSelectedCustomerId: (id: string) => void,
-  customers: any[],
-  selectedCustomer: any,
-  remainingCreditBeforeSale: number,
-  willExceedLimit: boolean,
+  fiadoPanel: React.ReactNode,
+  fiadoBlockedReason: string | null,
   isExactOrSufficientCash: boolean,
   handleProcessSale: () => void,
   isProcessing: boolean,
@@ -832,7 +842,7 @@ function renderCheckoutForm(
                 placeholder={cartTotal.toFixed(2)}
                 value={cashGiven}
                 onChange={(e) => setCashGiven(e.target.value)}
-                className="w-full pl-7 pr-2 py-1.5 bg-white text-xs font-mono font-black text-right rounded-xl border border-slate-300 focus:border-emerald-600 outline-none"
+                className="w-full min-h-[44px] pl-7 pr-2 bg-white text-base font-mono font-black text-right rounded-xl border border-slate-300 focus:border-emerald-600 outline-none"
               />
             </div>
           </div>
@@ -848,7 +858,7 @@ function renderCheckoutForm(
                   key={billete}
                   type="button"
                   onClick={() => handleAddCash(billete)}
-                  className="py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 shadow-xs active:scale-95 transition"
+                  className="min-h-[44px] rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 shadow-xs active:scale-95 transition"
                 >
                   S/ {billete}
                 </button>
@@ -868,60 +878,15 @@ function renderCheckoutForm(
         </div>
       )}
 
-      {/* FIADO: Seleccionar vecino, saldo actual y tope */}
-      {paymentMethod === 'Fiado' && (
-        <div className="bg-amber-50/80 p-3.5 rounded-2xl border-2 border-amber-300 space-y-2.5">
-          <div>
-            <label className="block text-xs font-bold text-amber-950 mb-1">
-              ¿A qué vecino se le anota el fiado?
-            </label>
-            <select
-              value={selectedCustomerId}
-              onChange={(e) => setSelectedCustomerId(e.target.value)}
-              className="w-full p-2.5 bg-white text-xs font-bold rounded-xl border border-amber-300 text-slate-900 outline-none"
-            >
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · Saldo actual: {formatCurrency(c.balance)} (Tope: {formatCurrency(c.creditLimit)})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {selectedCustomer && (
-            <div className="text-xs space-y-1 text-slate-700 pt-1 border-t border-amber-200">
-              <div className="flex justify-between">
-                <span>Saldo pendiente hoy:</span>
-                <span className="font-bold font-mono">{formatCurrency(selectedCustomer.balance)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Tope acordado:</span>
-                <span className="font-bold font-mono">{formatCurrency(selectedCustomer.creditLimit)}</span>
-              </div>
-              <div className="flex justify-between font-bold">
-                <span>Disponible antes de superar tope:</span>
-                <span className={remainingCreditBeforeSale < 0 ? 'text-red-700' : 'text-emerald-700'}>
-                  {formatCurrency(Math.max(0, remainingCreditBeforeSale))}
-                </span>
-              </div>
-
-              {willExceedLimit && (
-                <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded-xl text-red-900 font-bold flex items-center gap-1.5 text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-700" />
-                  <span>Atención Don Pepe: Con esta compra superará su tope de {formatCurrency(selectedCustomer.creditLimit)}.</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {/* FIADO: buscador de vecino y confirmación si pasa el tope */}
+      {paymentMethod === 'Fiado' && fiadoPanel}
 
       {/* Botón principal de Confirmar Cobro (con alto contraste AA) */}
       <button
         onClick={handleProcessSale}
-        disabled={isCartEmpty || isProcessing || !isExactOrSufficientCash}
+        disabled={isCartEmpty || isProcessing || !isExactOrSufficientCash || !!fiadoBlockedReason}
         className={`w-full min-h-[50px] font-black text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer ${
-          isCartEmpty || !isExactOrSufficientCash
+          isCartEmpty || !isExactOrSufficientCash || fiadoBlockedReason
             ? 'bg-slate-300 text-slate-600 cursor-not-allowed border border-slate-300'
             : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-800/20'
         }`}
@@ -935,6 +900,10 @@ function renderCheckoutForm(
             : `COBRAR ${formatCurrency(cartTotal)} (${paymentMethod.toUpperCase()})`}
         </span>
       </button>
+
+      {fiadoBlockedReason && !isCartEmpty && (
+        <p className="text-[14px] font-bold text-amber-900 text-center">{fiadoBlockedReason}</p>
+      )}
 
       {/* Deshabilitado por falta de efectivo */}
       {!isExactOrSufficientCash && paymentMethod === 'Efectivo' && (
