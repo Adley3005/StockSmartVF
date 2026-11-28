@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
   const activeTabTitles: Record<string, { title: string; subtitle: string }> = {
     hoy: { title: 'Hoy', subtitle: 'Lo que toca hacer y cuánto vendiste' },
     vender: { title: 'Vender (Mostrador)', subtitle: 'Cobro rápido, lector de códigos y fiados' },
-    productos: { title: 'Productos y Stock', subtitle: 'Catálogo completo, alertas de quiebre y mermas' },
+    productos: { title: 'Productos', subtitle: 'Lo que tienes, lo que falta y lo que vence' },
     fiados: { title: 'Cuaderno de Fiados', subtitle: 'Límites de crédito vecinal y registro de abonos' }
   };
 
