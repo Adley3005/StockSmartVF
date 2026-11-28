@@ -1,0 +1,118 @@
+# CLAUDE.md — StockSmart
+
+Guía para Claude Code. Léela antes de tocar el código. **Responde y escribe en español** (la interfaz, los mensajes de commit y los comentarios nuevos van en español).
+
+## Qué es
+
+StockSmart es una app de inventario, punto de venta y "cuaderno de fiados" para **bodegas y minimarkets de Lima, Perú**. Es el PMV del curso *Oportunidades de Negocios* (USIL, 2026-2, Grupo 1).
+
+- **Usuario objetivo:** dueños y encargados de bodega de 25 a 55 años, con poco manejo tecnológico. Usan un Android de gama media, con una mano, mientras atienden.
+- **Persona de referencia:** Rosa Quispe, 46 años, "Bodega Rosita" (San Martín de Porres). Usa Yape y Plin y abandonó otro sistema por ser "muy complicado y caro".
+- **Promesa:** "Que nunca más te pregunten '¿tienes?' y tengas que decir 'se acabó'."
+- **Prioridad del producto:** **app móvil (PWA responsive) antes que web de escritorio.**
+
+## Comandos (Windows, en `D:\adley\StockSmart`)
+
+```bash
+npm install          # dependencias
+npm run dev          # http://localhost:3000 (también expuesto en la red local: http://IP-PC:3000)
+npm run lint         # tsc --noEmit — debe terminar sin errores
+npm run build        # build de producción en dist/ — debe terminar sin errores
+npm run preview      # sirve dist/ para probar el build
+```
+
+Antes de dar por terminado cualquier cambio, ejecuta `npm run lint` **y** `npm run build`.
+
+## Despliegue
+
+- El repositorio es `github.com/Adley3005/StockSmartVF` (rama `main`).
+- Se publica en **Vercel** (plan Hobby gratuito, uso académico no comercial). Cada `git push` a `main` vuelve a desplegar solo.
+- Configuración de Vercel: framework Vite, build `npm run build`, salida `dist`. **No hay variables de entorno necesarias.**
+- Es una SPA estática, sin servidor ni base de datos por ahora. Los datos viven en `localStorage`.
+- Solo haz commit o push si el usuario lo pide.
+
+## Stack
+
+React 19 · TypeScript 5.8 · Vite 6 · Tailwind CSS 4 (plugin `@tailwindcss/vite`, sin `tailwind.config`) · `lucide-react` para íconos.
+
+**Sobrantes de la plantilla de Google AI Studio (no se usan):** `@google/genai`, `express`, `dotenv`, `motion`, `tsx`, `@types/express`, `GEMINI_API_KEY` en `.env.example` y `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` en `metadata.json`. Se pueden eliminar.
+
+## Arquitectura
+
+```
+src/
+├─ main.tsx                 # monta <App/> dentro de <StrictMode>
+├─ App.tsx                  # layout, pestaña activa, estado abierto/cerrado de los modales, toast
+├─ types.ts                 # Product, Lot, SaleTransaction, CustomerFiado, StockAdjustmentRecord…
+├─ context/BodegaContext.tsx  # ÚNICA fuente de estado y de lógica de negocio (~950 líneas)
+├─ data/mockData.ts         # datos demo: 48 productos, vecinos con fiado, ventas semilla
+├─ utils/helpers.ts         # fechas (getTodayISO, America/Lima), estados de stock y vencimiento, formato
+└─ components/
+   ├─ Header.tsx, Navigation.tsx    # barra inferior en móvil, barra lateral en escritorio (md:)
+   ├─ views/   TodayView · SellView · ProductsView · FiadosView   (pestañas: hoy | vender | productos | fiados)
+   └─ modals/  12 modales (Abono, Receive, Merma, StockCount, Supplier, Scanner, Edit, NewCustomer,
+               FiadoDetail, WhatsAppReminder, Settings, DesignTokens)
+```
+
+**Flujo de datos:** las vistas leen y escriben **solo** mediante `useBodega()`. No dupliques en las vistas un estado de negocio que ya está en el contexto.
+
+**Persistencia:** `localStorage`, clave `stocksmart_app_data_v2`. Si cambias la forma de los datos, **sube la versión de la clave** (o agrega un campo `schema`) para que los datos viejos no rompan la app. `resetToDemoData()` restaura los datos de demo.
+
+## Reglas de negocio que no se deben romper
+
+- **Lotes y FEFO.** El stock de un producto es la suma de `lots[].quantity`. Las ventas descuentan primero del lote que vence antes. `expiryDate` del producto = vencimiento más próximo entre sus lotes (`getProductEarliestExpiry`).
+- **Recibir mercadería** crea un lote nuevo y **exige** una fecha de vencimiento. Nunca sobrescribe la fecha de los lotes existentes.
+- **Deshacer venta** devuelve exactamente lo descontado (`sale.deducted[productId]`), no la cantidad vendida. El ticket queda con `status: 'ANULADO'`. No se borra.
+- **Los tickets son correlativos** y nunca se reutiliza un número.
+- **Contar stock** solo ajusta los productos que el usuario modificó, y guarda un `StockAdjustmentRecord`.
+- **Abono mayor que la deuda:** el saldo queda en 0 y `registerAbono` devuelve `changeDue` (el vuelto). No se pierde.
+- **Las métricas se derivan de `sales`** (total del día, tickets, Top). No se guardan números fijos.
+- **Fechas:** usa siempre `getTodayISO()` y `formatLongDate()` (zona `America/Lima`). Nunca escribas una fecha "de hoy" a mano.
+- **Estados:** stock `Agotado | Bajo | OK`; vencimiento `Vencido | Por vencer | Vigente`. Son dos ejes **separados**. Nunca muestres días negativos: escribe "Vencido hace N días".
+
+## Convenciones de React
+
+- Los **updaters de `setState` deben ser puros**: nada de `showToast`, `setTimeout` ni mutar variables externas dentro de ellos. Se ejecutan dos veces en StrictMode.
+  - ⚠️ Hoy `processSale` llena `deductedMap` **dentro** del updater de `setProducts` (cerca de la línea 422). Funciona porque React calcula ese primer updater de inmediato, pero es frágil. Corrígelo calculando el mapa con `products` **antes** de llamar a `setProducts`.
+- **Modales:** pásales **IDs**, no objetos, y léelos del contexto para que muestren el dato vigente. Móntalos solo cuando están abiertos (`{abierto && <Modal key={id} …/>}`), para que no arrastren el estado de un uso anterior.
+- Componentes en PascalCase, un componente por archivo. Si una vista pasa de ~300 líneas, divídela en subcomponentes (`SellView.tsx` tiene ~940).
+
+## UX y accesibilidad (requisitos del público objetivo)
+
+- Pensado primero para móvil: diseña y prueba a **390 × 844**. Nada debe cortarse ni causar scroll horizontal.
+- **Áreas táctiles de 44 × 44 px como mínimo.** Texto de **16 px** en el cuerpo y **13 px como mínimo** en etiquetas (evita `text-[10px]` y `text-[11px]`).
+- **No bloquees el zoom**: nunca uses `user-scalable=no`.
+- El color nunca es el único indicador: cada estado lleva su texto ("Agotado", "Vencido hace 3 días").
+- Un solo botón primario por pantalla. Las acciones destructivas van lejos de las frecuentes y piden confirmación.
+- Vocabulario de bodega, no de ERP: "fiado", "vecino", "vuelto", "mostrador", "reponer". Nada de "dashboard", "SKU" ni "inventario" en textos principales. Se tutea.
+- El teléfono de los vecinos se muestra enmascarado (`maskPhone`).
+
+## Marca
+
+- **Paleta:** Espresso `#3B2A1E`, Cacao `#6B4A33`, Caramelo `#B07A4F` (`#8A5A3B` si va como texto), Ámbar `#D9A441` (para CTA, con texto espresso encima), Crema `#F6EFDF`.
+- **Semáforo:** rojo `#C8372D`, ámbar `#D9A441` y verde `#4C8A4F`, siempre con texto.
+- **Tipografías:** Bricolage Grotesque 800 para títulos, DM Sans para el texto y Caveat solo para acentos tipo nota.
+- **Mascota:** Stocky, un perezoso con polo marrón de StockSmart. Tono cercano, simple y de barrio.
+- ⚠️ La app todavía usa Inter y una paleta verde de la plantilla. Migrar a la marca está en el backlog.
+
+## Datos de demo
+
+- Son ficticios ("Minimarket Don Pepe", 48 productos). **Nunca los presentes como datos reales** de bodegas ni de usuarios.
+- Los resultados de validación del informe son un **escenario simulado**. No inventes estadísticas en la interfaz ni en los textos.
+
+## Backlog priorizado
+
+1. ~~**Fechas de los datos semilla relativas a hoy**~~ ✅ Hecho: `d(n)` = `addDays(getTodayISO(), n)` en `mockData.ts`. Ajustes tiene "Restablecer datos de demo".
+2. ~~**El header se corta en móvil**~~ ✅ Hecho: en móvil solo saludo, fecha, punto de conexión y avatar.
+3. ~~**PWA instalable**~~ ✅ Hecho con `vite-plugin-pwa` (config en `vite.config.ts`). Logo en `public/logo-toldo.svg`; si cambia, regenera los íconos con `npm run generate-pwa-assets`. El service worker solo funciona en el build (`npm run build && npm run preview`), no en `npm run dev`.
+4. **Corregir `processSale`** (updater impuro, ver Convenciones).
+5. **Accesibilidad:** subir textos de 10-12 px y botones de 28 px a los mínimos indicados.
+6. **Fiado:** buscador de vecinos, sin vecino preseleccionado y con confirmación al pasar el tope (fue la tarea con menos éxito en la validación).
+7. **Crear producto nuevo** desde la app (pedido recurrente del feedback).
+8. **Migrar a la paleta y tipografías de la marca.**
+9. **Limpiar dependencias** que sobran de AI Studio; renombrar el paquete (`react-example` → `stocksmart`); reescribir el README.
+10. **Más adelante:** backend con sincronización (Firebase Firestore, con persistencia offline, o Supabase) y escáner real con cámara (`BarcodeDetector` o `@zxing/browser`). Hoy el escáner es simulado.
+
+## Documentos de referencia
+
+En el proyecto de Claude "OPORTUNIDADES DE NEGOCIO - STOCKSMART": `StockSmart_contexto_proyecto.md` (negocio, segmento y marca), `StockSmart_mejoras.md` (auditoría de bugs y mejoras) y `StockSmart_v1.0_baja_fidelidad.md` (guía del PMV de baja fidelidad, versión que se entrega en el Avance 2).
