@@ -1,3 +1,4 @@
+import { upgradeLegacyBarcodes } from '../domain/barcode';
 import { BodegaProfile, CustomerFiado, Product, SaleItem, SaleTransaction, StockAdjustmentRecord } from '../types';
 
 /**
@@ -46,7 +47,8 @@ export function migrate(raw: Record<string, unknown>): BodegaData | null {
   const sales = Array.isArray(raw.sales) ? (raw.sales as Record<string, unknown>[]) : [];
   return {
     schema: SCHEMA_VERSION,
-    products: raw.products as Product[],
+    // Códigos viejos de la demo (12 dígitos) → EAN-13, iguales a los de la bodega 3D
+    products: upgradeLegacyBarcodes(raw.products as Product[]),
     customers: raw.customers as CustomerFiado[],
     sales: sales.map((s) => {
       const { synced: _synced, ...rest } = s as Record<string, unknown>;

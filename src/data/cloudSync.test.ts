@@ -32,3 +32,23 @@ describe('sincronización: qué escribir en la nube', () => {
     expect(countChanges(base, { ...base, ticketCounter: 6 })).toBe(1);
   });
 });
+
+describe('corrección de códigos viejos de la demo en la nube', () => {
+  it('se reescriben solo los productos con código viejo, y una sola vez', async () => {
+    const { INITIAL_PRODUCTS } = await import('./mockData');
+    const { upgradeLegacyBarcodes } = await import('../domain/barcode');
+    // Cuenta creada antes: 48 productos con 12 dígitos, más uno propio con un código real
+    const own = { ...INITIAL_PRODUCTS[0], id: 'propio', barcode: '036000291452' };
+    const cloud: SyncedData = {
+      products: [...INITIAL_PRODUCTS.map((p) => ({ ...p, barcode: p.barcode.slice(0, 12) })), own],
+      customers: [],
+      sales: [],
+      stockAdjustments: [],
+      ticketCounter: 3
+    };
+    const fixed: SyncedData = { ...cloud, products: upgradeLegacyBarcodes(cloud.products) };
+    expect(countChanges(cloud, fixed)).toBe(48); // el producto propio no se toca
+    // Cuando la nube devuelve los datos ya corregidos, no queda nada por escribir
+    expect(countChanges(fixed, { ...fixed, products: upgradeLegacyBarcodes(fixed.products) })).toBe(0);
+  });
+});

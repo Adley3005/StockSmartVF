@@ -73,6 +73,31 @@ export function sameBarcode(stored: string, scanned: string): boolean {
   return false;
 }
 
+/**
+ * Códigos de la demo guardados antes de diciembre de 2026: 12 dígitos de la serie
+ * 7750123000NN, sin dígito de control. Solo esa serie se corrige; un código de 12
+ * dígitos de un producto real (UPC-A) no se toca.
+ */
+const LEGACY_DEMO_SERIES = /^7750123000\d{2}$/;
+
+/** Código viejo de la demo → su EAN-13 (el mismo que usa la bodega 3D). Cualquier otro queda igual. */
+export const upgradeLegacyBarcode = (code: string): string => (LEGACY_DEMO_SERIES.test(code) ? toEan13(code) : code);
+
+/**
+ * Corrige los códigos viejos de la demo en una lista de productos.
+ * Si no hay nada que corregir devuelve la MISMA lista (no provoca escrituras ni renders).
+ */
+export function upgradeLegacyBarcodes<T extends { barcode: string }>(products: T[]): T[] {
+  let changed = false;
+  const next = products.map((p) => {
+    const code = upgradeLegacyBarcode(p.barcode);
+    if (code === p.barcode) return p;
+    changed = true;
+    return { ...p, barcode: code };
+  });
+  return changed ? next : products;
+}
+
 /** Busca el producto de un código leído (exacto primero; si no, tolerante). */
 export function findByBarcode<T extends { barcode: string }>(items: T[], scanned: string): T | undefined {
   const clean = onlyDigits(scanned);

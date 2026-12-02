@@ -187,3 +187,10 @@ describe('migración de datos guardados', () => {
     expect(migrate({ foo: 1 })).toBeNull();
   });
 });
+
+describe('migrate: códigos viejos de la demo guardados en el equipo', () => {
+  it('pasan a EAN-13 al cargar, igual que en la bodega 3D', () => {
+    const data = migrate({ products: [{ id: 'p', name: 'Arroz', barcode: '775012300001', lots: [] }], customers: [] });
+    expect(data!.products[0].barcode).toBe('7750123000014');
+  });
+});

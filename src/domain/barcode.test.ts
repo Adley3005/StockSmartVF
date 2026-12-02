@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { EAN13_TABLES, ean13CheckDigit, encodeEan13, findByBarcode, isValidEan13, sameBarcode, toEan13 } from './barcode';
+import {
+  EAN13_TABLES,
+  ean13CheckDigit,
+  encodeEan13,
+  findByBarcode,
+  isValidEan13,
+  sameBarcode,
+  toEan13,
+  upgradeLegacyBarcode,
+  upgradeLegacyBarcodes
+} from './barcode';
 import { INITIAL_PRODUCTS } from '../data/mockData';
 
 /** Decodificador independiente (solo para la prueba): 95 módulos → 13 dígitos. */
@@ -96,5 +106,47 @@ describe('sameBarcode / findByBarcode (datos viejos de 12 dígitos)', () => {
     expect(findByBarcode([items[0]], '7750123000014')!.id).toBe('viejo');
     expect(findByBarcode(items, '')).toBeUndefined();
     expect(findByBarcode(items, '999')).toBeUndefined();
+  });
+});
+
+describe('Corrección de los códigos viejos de la demo (los mismos de la bodega 3D)', () => {
+  // Así estaban guardados en las cuentas creadas antes: sin dígito de control
+  const legacy = INITIAL_PRODUCTS.map((p) => ({ ...p, barcode: p.barcode.slice(0, 12) }));
+
+  it('los 48 códigos viejos quedan idénticos a los de la bodega 3D', () => {
+    const fixed = upgradeLegacyBarcodes(legacy);
+    expect(fixed.map((p) => p.barcode)).toEqual(INITIAL_PRODUCTS.map((p) => p.barcode));
+    expect(fixed.every((p) => isValidEan13(p.barcode))).toBe(true);
+  });
+  it('no toca códigos de productos reales ni los que ya están bien', () => {
+    expect(upgradeLegacyBarcode('036000291452')).toBe('036000291452'); // UPC-A real
+    expect(upgradeLegacyBarcode('7750243000017')).toBe('7750243000017'); // ya es EAN-13
+    expect(upgradeLegacyBarcode('7750123000014')).toBe('7750123000014'); // demo ya corregida
+    expect(upgradeLegacyBarcode('')).toBe('');
+    expect(upgradeLegacyBarcode('77501230001')).toBe('77501230001'); // 11 dígitos: no es de la serie
+  });
+  it('sin nada que corregir devuelve la misma lista (no genera escrituras)', () => {
+    expect(upgradeLegacyBarcodes(INITIAL_PRODUCTS)).toBe(INITIAL_PRODUCTS);
+  });
+  it('es idempotente: corregir dos veces da lo mismo', () => {
+    const once = upgradeLegacyBarcodes(legacy);
+    expect(upgradeLegacyBarcodes(once)).toBe(once);
+  });
+  it('solo cambia el código: el resto del producto queda igual', () => {
+    const [before] = legacy;
+    const [after] = upgradeLegacyBarcodes([before]);
+    expect({ ...after, barcode: before.barcode }).toEqual(before);
+  });
+});
+
+describe('Datos de demo: mismos códigos que la bodega 3D', () => {
+  it('"Restablecer datos de demo" y el registro (demo y productos típicos) usan los EAN-13 de la bodega 3D', async () => {
+    const { starterData } = await import('../data/starters');
+    const codes3D = INITIAL_PRODUCTS.map((p) => p.barcode); // la bodega 3D dibuja estos
+    for (const choice of ['demo', 'tipicos'] as const) {
+      const codes = starterData(choice).products.map((p) => p.barcode);
+      expect(codes).toEqual(codes3D);
+      expect(codes.every(isValidEan13)).toBe(true);
+    }
   });
 });

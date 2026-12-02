@@ -23,6 +23,7 @@ import {
   formatUnitPlural
 } from '../utils/helpers';
 import { newId } from '../domain/ids';
+import { upgradeLegacyBarcodes } from '../domain/barcode';
 import { round2 } from '../domain/money';
 import { addLot, adjustToCount, deductStockFefo, restoreStockToLots, withLots } from '../domain/inventory';
 import { addFiadoPurchase, applyAbono, removeFiadoPurchase } from '../domain/fiados';
@@ -235,7 +236,9 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
 
   const applyData = useCallback((data: SyncedData) => {
     lastSynced.current = data;
-    setProducts(data.products);
+    // Si la nube trae códigos viejos de la demo, se corrigen aquí: como difieren de
+    // lastSynced, el guardado reescribe solo esos productos (una vez).
+    setProducts(upgradeLegacyBarcodes(data.products));
     setCustomers(data.customers);
     setSales(data.sales);
     setStockAdjustments(data.stockAdjustments);
@@ -740,7 +743,7 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
     try {
       const data = JSON.parse(jsonString);
       if (data && Array.isArray(data.products) && Array.isArray(data.customers)) {
-        setProducts(data.products);
+        setProducts(upgradeLegacyBarcodes(data.products));
         setCustomers(data.customers);
         if (Array.isArray(data.sales)) setSales(data.sales);
         if (Array.isArray(data.stockAdjustments)) setStockAdjustments(data.stockAdjustments);
