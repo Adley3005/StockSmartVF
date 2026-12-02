@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { findByBarcode } from '../../domain/barcode';
 import { useBodega } from '../../context/BodegaContext';
-import { Camera, X, ShoppingCart, Keyboard, Sparkles } from 'lucide-react';
-import { formatCurrency, formatUnitPlural } from '../../utils/helpers';
+import { Camera, X, Keyboard, Sparkles } from 'lucide-react';
+import { ScanResult } from '../sell/ScanResult';
 import { useBarcodeScanner } from '../../hooks/useBarcodeScanner';
 
 interface BarcodeScannerModalProps {
@@ -12,11 +12,11 @@ interface BarcodeScannerModalProps {
 
 /**
  * Escáner de códigos de barras con la cámara del celular.
- * Al leer un código busca el producto; si está, se agrega con un toque.
+ * Al leer un código busca el producto y se elige cuántas unidades agregar (sin pasar el stock).
  * Siempre se puede escribir el código a mano (sin cámara o sin permiso).
  */
 export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen, onClose }) => {
-  const { products, addToCart, showToast } = useBodega();
+  const { products, cart, addToCart, showToast } = useBodega();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [code, setCode] = useState<string | null>(null);
   const [manualCode, setManualCode] = useState('');
@@ -39,10 +39,11 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
 
   if (!isOpen) return null;
 
-  const addAndContinue = () => {
-    if (!product) return;
-    addToCart(product, 1);
-    showToast(`+1 ${product.name}`, 'success');
+  const addAndContinue = (quantity: number) => {
+    if (!product || quantity <= 0) return;
+    // addToCart vuelve a revisar el stock: nunca pasa del máximo
+    addToCart(product, quantity);
+    showToast(`+${quantity} ${product.name}`, 'success');
     setCode(null);
   };
 
@@ -109,16 +110,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
         {code !== null && (
           <div className="space-y-3">
             {product ? (
-              <div className="p-4 rounded-2xl bg-white text-slate-900 space-y-1">
-                <p className="text-[13px] font-bold text-emerald-700">Encontrado · {code}</p>
-                <p className="text-lg font-black leading-tight">{product.name}</p>
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-[14px] text-slate-600">
-                    Quedan {formatUnitPlural(product.stock, product.unit)}
-                  </span>
-                  <span className="text-2xl font-black tabular-nums">{formatCurrency(product.price)}</span>
-                </div>
-              </div>
+              <ScanResult key={code} product={product} code={code} cart={cart} onAdd={addAndContinue} />
             ) : (
               <div className="p-4 rounded-2xl bg-white text-slate-900">
                 <p className="text-[13px] font-bold text-red-700">Código {code}</p>
@@ -127,15 +119,6 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
               </div>
             )}
 
-            {product && (
-              <button
-                onClick={addAndContinue}
-                className="w-full min-h-[56px] rounded-2xl bg-ambar hover:bg-ambar-hover text-espresso text-base font-black flex items-center justify-center gap-2"
-              >
-                <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                Agregar y seguir escaneando
-              </button>
-            )}
             <button
               onClick={() => setCode(null)}
               className="w-full min-h-[48px] rounded-2xl bg-white/10 hover:bg-white/15 text-white text-base font-bold"

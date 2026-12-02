@@ -19,7 +19,9 @@ import {
   checkPayment,
   maxSellable,
   checkMerma,
-  parseUnits
+  parseUnits,
+  remainingToAdd,
+  clampAddQuantity
 } from './validation';
 import { round2 } from './money';
 
@@ -465,5 +467,43 @@ describe('Caminos restantes (caja blanca)', () => {
   });
   it('planDeduction ignora un producto que ya no existe', () => {
     expect(planDeduction([{ product: fideos, quantity: 1 }], [leche]).deducted).toEqual({});
+  });
+});
+
+describe('Escanear y sumar varias unidades (remainingToAdd / clampAddQuantity)', () => {
+  it('el tope es el stock menos lo que ya está en la canasta', () => {
+    expect(remainingToAdd(fideos, [])).toBe(3);
+    expect(remainingToAdd(fideos, [{ product: fideos, quantity: 2 }])).toBe(1);
+    expect(remainingToAdd(fideos, [{ product: fideos, quantity: 3 }])).toBe(0);
+    expect(remainingToAdd(fideos, [{ product: leche, quantity: 5 }])).toBe(3); // otro producto no cuenta
+  });
+  it('nunca es negativo (la canasta quedó con más tras bajar el stock)', () => {
+    expect(remainingToAdd(fideos, [{ product: fideos, quantity: 5 }])).toBe(0);
+    expect(remainingToAdd(mk('x', []), [])).toBe(0);
+  });
+  it('suma líneas repetidas del mismo producto', () => {
+    expect(remainingToAdd(fideos, [{ product: fideos, quantity: 1 }, { product: fideos, quantity: 1 }])).toBe(1);
+  });
+  it.each([
+    [0, 3, 1],
+    [1, 3, 1],
+    [2, 3, 2],
+    [3, 3, 3],
+    [4, 3, 3],
+    [99, 3, 3],
+    [2.7, 3, 2],
+    [-5, 3, 1],
+    [NaN, 3, 1],
+    [5, 0, 0]
+  ])('pedir %s con tope %s → %s', (wanted, max, expected) => {
+    expect(clampAddQuantity(wanted, max)).toBe(expected);
+  });
+  it('escanear 2 veces el mismo producto y pedir el máximo cada vez nunca pasa el stock', () => {
+    let cart: CartItem[] = [];
+    for (let scan = 0; scan < 3; scan++) {
+      const q = clampAddQuantity(99, remainingToAdd(fideos, cart));
+      if (q > 0) cart = addToCartLine(cart, fideos, q).cart;
+    }
+    expect(cart).toEqual([{ product: fideos, quantity: 3 }]);
   });
 });

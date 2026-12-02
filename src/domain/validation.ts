@@ -99,6 +99,22 @@ export function checkMerma(product: Product, quantity: unknown): Check<number> {
 /** Cuántas unidades se pueden vender de un producto: su stock entero, nunca negativo. */
 export const maxSellable = (product: Product): number => Math.max(0, Math.floor(product.stock));
 
+/**
+ * Cuántas unidades MÁS se pueden poner en la canasta: el stock menos lo que ya está.
+ * Así, escanear dos veces el mismo producto tampoco pasa el stock.
+ */
+export function remainingToAdd(product: Product, cart: CartItem[]): number {
+  const inCart = cart.filter((i) => i.product.id === product.id).reduce((n, i) => n + i.quantity, 0);
+  return Math.max(0, maxSellable(product) - inCart);
+}
+
+/** Lleva una cantidad escrita al rango [1, máximo]. Si no se puede agregar nada, 0. */
+export function clampAddQuantity(wanted: number, max: number): number {
+  if (max <= 0) return 0;
+  if (!Number.isFinite(wanted)) return 1;
+  return Math.min(max, Math.max(1, Math.floor(wanted)));
+}
+
 /** Resultado de cambiar una línea de la canasta. `capped` = se pidió más de lo que hay. */
 export interface CartChange {
   cart: CartItem[];
