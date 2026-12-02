@@ -18,7 +18,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'bolsa',
     expiryDate: d(130),
-    barcode: '775012300001',
+    barcode: '7750123000014',
     isTopSeller: true,
     lots: []
   },
@@ -32,7 +32,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'bolsa',
     expiryDate: d(265),
-    barcode: '775012300002',
+    barcode: '7750123000021',
     isTopSeller: true,
     lots: [
       { id: 'prod-02-l1', quantity: 4, expiryDate: d(265), receivedAt: d(-23) }
@@ -48,7 +48,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'botella',
     expiryDate: d(184),
-    barcode: '775012300003',
+    barcode: '7750123000038',
     isTopSeller: true,
     lots: []
   },
@@ -62,7 +62,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'bolsa',
     expiryDate: d(158),
-    barcode: '775012300004',
+    barcode: '7750123000045',
     isTopSeller: true,
     lots: [
       { id: 'prod-04-l1', quantity: 2, expiryDate: d(158), receivedAt: d(-28) }
@@ -78,7 +78,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'bolsa',
     expiryDate: d(214),
-    barcode: '775012300005',
+    barcode: '7750123000052',
     lots: [
       { id: 'prod-05-l1', quantity: 14, expiryDate: d(214), receivedAt: d(-26) }
     ]
@@ -93,7 +93,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'lata',
     expiryDate: d(408),
-    barcode: '775012300006',
+    barcode: '7750123000069',
     lots: [
       { id: 'prod-06-l1', quantity: 20, expiryDate: d(408), receivedAt: d(-37) }
     ]
@@ -108,7 +108,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'lata',
     expiryDate: d(339),
-    barcode: '775012300007',
+    barcode: '7750123000076',
     lots: [
       { id: 'prod-07-l1', quantity: 16, expiryDate: d(339), receivedAt: d(-49) }
     ]
@@ -123,7 +123,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'bolsa',
     expiryDate: d(450),
-    barcode: '775012300008',
+    barcode: '7750123000083',
     lots: [
       { id: 'prod-08-l1', quantity: 25, expiryDate: d(450), receivedAt: d(-90) }
     ]
@@ -138,7 +138,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'bolsa',
     expiryDate: d(144),
-    barcode: '775012300009',
+    barcode: '7750123000090',
     lots: [
       { id: 'prod-09-l1', quantity: 15, expiryDate: d(144), receivedAt: d(-54) }
     ]
@@ -153,7 +153,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'bolsa',
     expiryDate: d(192),
-    barcode: '775012300010',
+    barcode: '7750123000106',
     lots: [
       { id: 'prod-10-l1', quantity: 12, expiryDate: d(192), receivedAt: d(-49) }
     ]
@@ -168,7 +168,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'bolsa',
     expiryDate: d(287),
-    barcode: '775012300011',
+    barcode: '7750123000113',
     lots: [
       { id: 'prod-11-l1', quantity: 10, expiryDate: d(287), receivedAt: d(-68) }
     ]
@@ -183,7 +183,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'bolsa',
     expiryDate: d(143),
-    barcode: '775012300012',
+    barcode: '7750123000120',
     lots: [
       { id: 'prod-12-l1', quantity: 18, expiryDate: d(143), receivedAt: d(-59) }
     ]
@@ -198,7 +198,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'botella',
     expiryDate: d(372),
-    barcode: '775012300013',
+    barcode: '7750123000137',
     lots: [
       { id: 'prod-13-l1', quantity: 14, expiryDate: d(372), receivedAt: d(-37) }
     ]
@@ -213,7 +213,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'kg',
     expiryDate: d(20),
-    barcode: '775012300014',
+    barcode: '7750123000144',
     isTopSeller: true,
     lots: [
       { id: 'prod-14-l1', quantity: 18, expiryDate: d(20), receivedAt: d(-6) }
@@ -231,7 +231,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 16,
     unit: 'lata',
     expiryDate: d(224),
-    barcode: '775012300015',
+    barcode: '7750123000151',
     isTopSeller: true,
     lots: [
       { id: 'prod-15-l1', quantity: 3, expiryDate: d(224), receivedAt: d(-37) }
@@ -247,7 +247,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'lata',
     expiryDate: d(250),
-    barcode: '775012300016',
+    barcode: '7750123000168',
     lots: [
       { id: 'prod-16-l1', quantity: 12, expiryDate: d(250), receivedAt: d(-33) }
     ]
@@ -262,7 +262,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 3,
     unit: 'botella',
     expiryDate: d(-18), // Vencido
-    barcode: '775012300017',
+    barcode: '7750123000175',
     lots: [
       { id: 'prod-17-l1', quantity: 4, expiryDate: d(-18), receivedAt: d(-49) }
     ]
@@ -277,7 +277,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 4,
     unit: 'botella',
     expiryDate: d(3),
-    barcode: '775012300018',
+    barcode: '7750123000182',
     lots: [
       { id: 'prod-18-l1', quantity: 6, expiryDate: d(3), receivedAt: d(-28) }
     ]
@@ -292,7 +292,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 4,
     unit: 'bolsa',
     expiryDate: d(5),
-    barcode: '775012300019',
+    barcode: '7750123000199',
     lots: [
       { id: 'prod-19-l1', quantity: 1, expiryDate: d(5), receivedAt: d(-49) }
     ]
@@ -307,7 +307,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 4,
     unit: 'bolsa',
     expiryDate: d(53),
-    barcode: '775012300020',
+    barcode: '7750123000205',
     lots: [
       { id: 'prod-20-l1', quantity: 9, expiryDate: d(53), receivedAt: d(-26) }
     ]
@@ -322,7 +322,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 2,
     unit: 'bolsa',
     expiryDate: d(2),
-    barcode: '775012300021',
+    barcode: '7750123000212',
     lots: [
       { id: 'prod-21-l1', quantity: 3, expiryDate: d(2), receivedAt: d(-7) }
     ]
@@ -337,7 +337,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 3,
     unit: 'paquete',
     expiryDate: d(6),
-    barcode: '775012300022',
+    barcode: '7750123000229',
     lots: [
       { id: 'prod-22-l1', quantity: 5, expiryDate: d(6), receivedAt: d(-13) }
     ]
@@ -354,7 +354,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 18,
     unit: 'botella',
     expiryDate: d(73),
-    barcode: '775012300023',
+    barcode: '7750123000236',
     isTopSeller: true,
     lots: [
       { id: 'prod-23-l1', quantity: 5, expiryDate: d(73), receivedAt: d(-28) }
@@ -370,7 +370,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'botella',
     expiryDate: d(77),
-    barcode: '775012300024',
+    barcode: '7750123000243',
     lots: [
       { id: 'prod-24-l1', quantity: 14, expiryDate: d(77), receivedAt: d(-23) }
     ]
@@ -385,7 +385,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'botella',
     expiryDate: d(99),
-    barcode: '775012300025',
+    barcode: '7750123000250',
     lots: [
       { id: 'prod-25-l1', quantity: 8, expiryDate: d(99), receivedAt: d(-20) }
     ]
@@ -400,7 +400,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'botella',
     expiryDate: d(104),
-    barcode: '775012300026',
+    barcode: '7750123000267',
     lots: [
       { id: 'prod-26-l1', quantity: 7, expiryDate: d(104), receivedAt: d(-20) }
     ]
@@ -415,7 +415,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'botella',
     expiryDate: d(245),
-    barcode: '775012300027',
+    barcode: '7750123000274',
     lots: [
       { id: 'prod-27-l1', quantity: 24, expiryDate: d(245), receivedAt: d(-18) }
     ]
@@ -430,7 +430,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'botella',
     expiryDate: d(247),
-    barcode: '775012300028',
+    barcode: '7750123000281',
     lots: [
       { id: 'prod-28-l1', quantity: 15, expiryDate: d(247), receivedAt: d(-18) }
     ]
@@ -445,7 +445,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'botella',
     expiryDate: d(222),
-    barcode: '775012300029',
+    barcode: '7750123000298',
     lots: [
       { id: 'prod-29-l1', quantity: 20, expiryDate: d(222), receivedAt: d(-23) }
     ]
@@ -460,7 +460,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'lata',
     expiryDate: d(173),
-    barcode: '775012300030',
+    barcode: '7750123000304',
     lots: [
       { id: 'prod-30-l1', quantity: 18, expiryDate: d(173), receivedAt: d(-37) }
     ]
@@ -475,7 +475,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'lata',
     expiryDate: d(179),
-    barcode: '775012300031',
+    barcode: '7750123000311',
     lots: [
       { id: 'prod-31-l1', quantity: 16, expiryDate: d(179), receivedAt: d(-37) }
     ]
@@ -490,7 +490,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'botella',
     expiryDate: d(129),
-    barcode: '775012300032',
+    barcode: '7750123000328',
     lots: [
       { id: 'prod-32-l1', quantity: 12, expiryDate: d(129), receivedAt: d(-28) }
     ]
@@ -507,7 +507,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 2,
     unit: 'bolsa',
     expiryDate: d(-4), // Vencido
-    barcode: '775012300033',
+    barcode: '7750123000335',
     lots: [
       { id: 'prod-33-l1', quantity: 2, expiryDate: d(-4), receivedAt: d(-13) }
     ]
@@ -522,7 +522,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'bolsa',
     expiryDate: d(1),
-    barcode: '775012300034',
+    barcode: '7750123000342',
     isTopSeller: true,
     lots: [
       { id: 'prod-34-l1', quantity: 15, expiryDate: d(1), receivedAt: d(0) }
@@ -538,7 +538,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'paquete',
     expiryDate: d(186),
-    barcode: '775012300035',
+    barcode: '7750123000359',
     lots: [
       { id: 'prod-35-l1', quantity: 22, expiryDate: d(186), receivedAt: d(-37) }
     ]
@@ -553,7 +553,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'paquete',
     expiryDate: d(205),
-    barcode: '775012300036',
+    barcode: '7750123000366',
     lots: [
       { id: 'prod-36-l1', quantity: 30, expiryDate: d(205), receivedAt: d(-33) }
     ]
@@ -568,7 +568,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 12,
     unit: 'paquete',
     expiryDate: d(250),
-    barcode: '775012300037',
+    barcode: '7750123000373',
     lots: [
       { id: 'prod-37-l1', quantity: 25, expiryDate: d(250), receivedAt: d(-28) }
     ]
@@ -583,7 +583,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 15,
     unit: 'paquete',
     expiryDate: d(54),
-    barcode: '775012300038',
+    barcode: '7750123000380',
     lots: []
   },
   {
@@ -596,7 +596,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'bolsa',
     expiryDate: d(104),
-    barcode: '775012300039',
+    barcode: '7750123000397',
     lots: [
       { id: 'prod-39-l1', quantity: 18, expiryDate: d(104), receivedAt: d(-23) }
     ]
@@ -611,7 +611,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'bolsa',
     expiryDate: d(133),
-    barcode: '775012300040',
+    barcode: '7750123000403',
     lots: [
       { id: 'prod-40-l1', quantity: 16, expiryDate: d(133), receivedAt: d(-23) }
     ]
@@ -626,7 +626,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 10,
     unit: 'paquete',
     expiryDate: d(194),
-    barcode: '775012300041',
+    barcode: '7750123000410',
     lots: [
       { id: 'prod-41-l1', quantity: 20, expiryDate: d(194), receivedAt: d(-26) }
     ]
@@ -641,7 +641,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 5,
     unit: 'bolsa',
     expiryDate: d(306),
-    barcode: '775012300042',
+    barcode: '7750123000427',
     lots: [
       { id: 'prod-42-l1', quantity: 10, expiryDate: d(306), receivedAt: d(-37) }
     ]
@@ -658,7 +658,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'bolsa',
     expiryDate: d(481),
-    barcode: '775012300043',
+    barcode: '7750123000434',
     lots: [
       { id: 'prod-43-l1', quantity: 11, expiryDate: d(481), receivedAt: d(-68) }
     ]
@@ -673,7 +673,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'lata',
     expiryDate: d(580),
-    barcode: '775012300044',
+    barcode: '7750123000441',
     lots: [
       { id: 'prod-44-l1', quantity: 14, expiryDate: d(580), receivedAt: d(-59) }
     ]
@@ -688,7 +688,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 6,
     unit: 'botella',
     expiryDate: d(555),
-    barcode: '775012300045',
+    barcode: '7750123000458',
     lots: [
       { id: 'prod-45-l1', quantity: 12, expiryDate: d(555), receivedAt: d(-54) }
     ]
@@ -703,7 +703,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'paquete',
     expiryDate: d(602),
-    barcode: '775012300046',
+    barcode: '7750123000465',
     lots: [
       { id: 'prod-46-l1', quantity: 15, expiryDate: d(602), receivedAt: d(-54) }
     ]
@@ -718,7 +718,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 8,
     unit: 'paquete',
     expiryDate: d(816),
-    barcode: '775012300047',
+    barcode: '7750123000472',
     lots: [
       { id: 'prod-47-l1', quantity: 16, expiryDate: d(816), receivedAt: d(-37) }
     ]
@@ -733,7 +733,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     minStock: 5,
     unit: 'paquete',
     expiryDate: d(816),
-    barcode: '775012300048',
+    barcode: '7750123000489',
     lots: [
       { id: 'prod-48-l1', quantity: 10, expiryDate: d(816), receivedAt: d(-37) }
     ]

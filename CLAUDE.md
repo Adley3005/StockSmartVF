@@ -16,6 +16,7 @@ StockSmart es una app de inventario, punto de venta y "cuaderno de fiados" para 
 ```bash
 npm install          # dependencias
 npm run dev          # http://localhost:3000 (también expuesto en la red local: http://IP-PC:3000)
+                     # bodega 3D de prueba: http://localhost:3000/bodega.html
 npm run lint         # tsc --noEmit — debe terminar sin errores
 npm test             # pruebas (Vitest): reglas de negocio y sincronización
 npm run test:coverage # cobertura de src/domain (caja blanca)
@@ -51,7 +52,8 @@ src/
 ├─ App.tsx                  # layout, pestaña activa, estado abierto/cerrado de los modales, toast
 ├─ types.ts                 # Product, Lot, SaleTransaction, CustomerFiado, StockAdjustmentRecord…
 ├─ context/BodegaContext.tsx  # estado de la app: conecta el dominio con las pantallas
-├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, validation, stockCount, money, ids
+├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, validation, stockCount, barcode, money, ids
+├─ bodega/                  # bodega 3D de prueba (bodega.html): layout (puro, con pruebas), labels, Store, Shelves, Player…
 ├─ data/storage.ts          # guardado local (localStorage) con esquema y migraciones
 ├─ data/cloudSync.ts        # sincronización con Firestore: escribe solo los documentos que cambiaron
 ├─ firebase.ts              # inicializa Firebase (Auth + Firestore con caché offline)
@@ -131,7 +133,8 @@ src/
 10. **Más adelante:**
     - ~~Escáner real con cámara~~ ✅ Hecho: `useBarcodeScanner` (`src/hooks/`) usa `BarcodeDetector` y, si no existe, carga `@zxing/browser` bajo demanda. Necesita https (en `http://IP-PC:3000` no hay cámara; se puede escribir el código). Botón "Probar con un código de la demo" para presentaciones.
     - ~~Backend con sincronización~~ ✅ Hecho con Firebase (Auth + Firestore offline). Al primer ingreso se suben los datos del equipo (o la demo). Pendiente: varios dispositivos por bodega (transacciones) y paginar el historial de ventas cuando crezca.
-11. **A futuro: bodega 3D para probar el escaneo** (idea aprobada, no empezar hasta terminar la app y el backend).
+11. **Bodega 3D para probar el escaneo.** ✅ Primera versión hecha en `bodega.html` + `src/bodega/` (React Three Fiber, sin drei). Fuera del caché del PWA (`globIgnores` en `vite.config.ts`). Si el navegador no bloquea el mouse (Pointer Lock), pasa a "modo arrastrar". Los 48 códigos de la demo son EAN-13 válidos; los datos guardados con 12 dígitos se encuentran igual (`findByBarcode`/`sameBarcode` en `domain/barcode.ts`). Pendiente: lector láser (código exacto + Enter agrega a la canasta), multiusuario y stock en vivo.
+    Idea original:
     - Página aparte `bodega.html` con Three.js / React Three Fiber (no Unity): bodeguita low-poly con toldo de marca, estantes por góndola (colores de `aisles.ts`) y los productos de la demo. Recorrido en primera persona con teclado y mouse; al hacer clic, el producto se acerca y muestra su etiqueta grande.
     - Se escanea con **código de barras** (estándar de los productos), apuntando el celular a la pantalla de la PC. Antes hay que pasar los códigos de la demo a **EAN-13 válidos** (hoy tienen 12 dígitos y sin dígito de control comprobado).
     - Etiquetas sin logos de marcas reales. Uso: demo con pantalla compartida, un solo usuario. Multiusuario y stock sincronizado cuando exista el backend (tiempo real).

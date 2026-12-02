@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { findByBarcode } from '../../domain/barcode';
 import { useBodega } from '../../context/BodegaContext';
 import { Camera, X, ShoppingCart, Keyboard, Sparkles } from 'lucide-react';
 import { formatCurrency, formatUnitPlural } from '../../utils/helpers';
@@ -20,7 +21,8 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
   const [code, setCode] = useState<string | null>(null);
   const [manualCode, setManualCode] = useState('');
 
-  const product = code ? products.find((p) => p.barcode === code) ?? null : null;
+  // Acepta el código viejo de 12 dígitos y el EAN-13 que entrega la cámara
+  const product = code ? findByBarcode(products, code) ?? null : null;
   // Se deja de usar la cámara mientras se muestra un resultado
   const scanner = useBarcodeScanner(videoRef, isOpen && code === null, (read) => {
     if (navigator.vibrate) navigator.vibrate(80);
@@ -175,6 +177,9 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               Probar con un código de la demo
             </button>
+            <p className="text-[13px] text-slate-400 text-center leading-snug">
+              ¿Sin productos a mano? En una computadora abre <span className="font-mono text-slate-200">{location.host}/bodega.html</span> y escanea la pantalla.
+            </p>
           </form>
         )}
       </div>

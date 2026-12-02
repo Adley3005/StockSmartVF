@@ -36,7 +36,10 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+          // La bodega 3D es solo para demos en la PC: no se guarda en el celular (Three.js pesa)
+          globIgnores: ['**/bodega.html', '**/assets/bodega-*', '**/assets/three-*'],
           navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/bodega/],
           cleanupOutdatedCaches: true,
           // Las tipografías vienen de Google Fonts: se guardan la primera vez para que funcionen sin internet.
           runtimeCaching: [
@@ -60,11 +63,17 @@ export default defineConfig(() => {
     ],
     build: {
       rollupOptions: {
+        // Dos páginas: la app y la bodega 3D de prueba (bodega.html)
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          bodega: path.resolve(__dirname, 'bodega.html')
+        },
         output: {
           // Firebase y React en archivos aparte: cambian poco y el celular los mantiene en caché
           manualChunks: {
             firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
-            react: ['react', 'react-dom']
+            react: ['react', 'react-dom'],
+            three: ['three', '@react-three/fiber']
           }
         }
       }

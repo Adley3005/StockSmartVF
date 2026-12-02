@@ -1,5 +1,6 @@
 import { CartItem, CustomerFiado, PaymentMethod, Product } from '../types';
 import { round2 } from './money';
+import { sameBarcode } from './barcode';
 
 /**
  * Validación de valores que escribe la persona (cantidades, precios, fechas)
@@ -291,7 +292,7 @@ export function checkNewProduct(data: ProductInput, products: Product[], today: 
   if (products.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
     return fail(`Ya existe "${name}". Búscalo en la lista.`);
   }
-  if (barcode && products.some((p) => p.barcode === barcode)) return fail('Ese código de barras ya es de otro producto.');
+  if (barcode && products.some((p) => sameBarcode(p.barcode, barcode))) return fail('Ese código de barras ya es de otro producto.');
 
   return {
     ok: true,
