@@ -13,7 +13,10 @@ import {
   facingsWidth,
   moveWithCollisions,
   planShelf,
-  shelfFootprint
+  shelfFootprint,
+  CASHIER,
+  FRIDGE_FRONT,
+  SHELF_DEPTH
 } from './layout';
 import { INITIAL_PRODUCTS } from '../data/mockData';
 
@@ -122,5 +125,65 @@ describe('moveWithCollisions', () => {
   it('el punto de partida está libre', () => {
     expect(moveWithCollisions(START, { x: 0, z: 0 }, boxes)).toEqual({ x: START.x, z: START.z });
     expect(boxes.some((b) => START.x > b.minX - PLAYER_RADIUS && START.x < b.maxX + PLAYER_RADIUS && START.z > b.minZ - PLAYER_RADIUS && START.z < b.maxZ + PLAYER_RADIUS)).toBe(false);
+  });
+});
+
+describe('Decoración y refrigeradores: no tapan el camino', () => {
+  const boxes = colliders();
+  const STEP = 0.1;
+  const free = (x: number, z: number) =>
+    x - PLAYER_RADIUS >= WALK_BOUNDS.minX &&
+    x + PLAYER_RADIUS <= WALK_BOUNDS.maxX &&
+    z - PLAYER_RADIUS >= WALK_BOUNDS.minZ &&
+    z + PLAYER_RADIUS <= WALK_BOUNDS.maxZ &&
+    !boxes.some((b) => x + PLAYER_RADIUS > b.minX && x - PLAYER_RADIUS < b.maxX && z + PLAYER_RADIUS > b.minZ && z - PLAYER_RADIUS < b.maxZ);
+
+  // Todos los puntos a los que se puede llegar caminando desde la vereda (búsqueda en grilla)
+  const key = (i: number, j: number) => `${i},${j}`;
+  const toXZ = (i: number, j: number) => ({ x: WALK_BOUNDS.minX + i * STEP, z: WALK_BOUNDS.minZ + j * STEP });
+  const reach = new Set<string>();
+  const startI = Math.round((START.x - WALK_BOUNDS.minX) / STEP);
+  const startJ = Math.round((START.z - WALK_BOUNDS.minZ) / STEP);
+  const queue: [number, number][] = [[startI, startJ]];
+  reach.add(key(startI, startJ));
+  while (queue.length) {
+    const [i, j] = queue.shift()!;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = i + di;
+      const nj = j + dj;
+      if (reach.has(key(ni, nj))) continue;
+      const p = toXZ(ni, nj);
+      if (!free(p.x, p.z)) continue;
+      reach.add(key(ni, nj));
+      queue.push([ni, nj]);
+    }
+  }
+  const reachable = (x: number, z: number) => {
+    const i = Math.round((x - WALK_BOUNDS.minX) / STEP);
+    const j = Math.round((z - WALK_BOUNDS.minZ) / STEP);
+    // Basta con llegar a menos de 20 cm del punto
+    for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) if (reach.has(key(i + di, j + dj))) return true;
+    return false;
+  };
+
+  it('desde la vereda se llega al frente de cada góndola y refrigerador', () => {
+    for (const s of SHELVES) {
+      const f = shelfFootprint(s);
+      // Un paso delante del frente (hacia donde mira)
+      const cx = (f.minX + f.maxX) / 2 + Math.sin(s.rotationY) * ((Math.abs(Math.sin(s.rotationY)) > 0.5 ? f.maxX - f.minX : f.maxZ - f.minZ) / 2 + 0.6);
+      const cz = (f.minZ + f.maxZ) / 2 + Math.cos(s.rotationY) * ((Math.abs(Math.sin(s.rotationY)) > 0.5 ? f.maxX - f.minX : f.maxZ - f.minZ) / 2 + 0.6);
+      expect(reachable(cx, cz), s.category).toBe(true);
+    }
+  });
+  it('se llega al mostrador por el lado de los clientes, pero no detrás (donde está Don Pepe)', () => {
+    expect(reachable(COUNTER.x, COUNTER.z - COUNTER.depth / 2 - 0.5)).toBe(true);
+    expect(reachable(CASHIER.x, CASHIER.z)).toBe(false);
+  });
+  it('los refrigeradores sobresalen hacia adelante y siguen dentro del local', () => {
+    for (const s of SHELVES.filter((x) => x.kind === 'fridge')) {
+      const f = shelfFootprint(s);
+      expect(f.maxZ - f.minZ).toBeCloseTo(SHELF_DEPTH + FRIDGE_FRONT);
+      expect(f.minZ).toBeGreaterThanOrEqual(ROOM.minZ);
+    }
   });
 });

@@ -27,18 +27,40 @@ export interface ShelfDef {
   width: number;
   /** Giro en Y: 0 = mira hacia la calle (+z). */
   rotationY: number;
+  /** Refrigerador con puertas de vidrio (lácteos y bebidas) o estante abierto. */
+  kind?: 'shelf' | 'fridge';
 }
+
+/** Lo que sobresale el refrigerador hacia adelante (puertas de vidrio). */
+export const FRIDGE_FRONT = 0.1;
+/** Alto del refrigerador con su copete iluminado. */
+export const FRIDGE_HEIGHT = 2.25;
 
 export const SHELVES: ShelfDef[] = [
   { category: 'Abarrotes', x: ROOM.minX + SHELF_DEPTH / 2 + 0.02, z: -0.5, width: 5.5, rotationY: Math.PI / 2 },
   { category: 'Snacks', x: ROOM.maxX - SHELF_DEPTH / 2 - 0.02, z: -0.5, width: 5.5, rotationY: -Math.PI / 2 },
-  { category: 'Lácteos', x: -1.75, z: ROOM.minZ + SHELF_DEPTH / 2 + 0.02, width: 3.2, rotationY: 0 },
-  { category: 'Bebidas', x: 1.75, z: ROOM.minZ + SHELF_DEPTH / 2 + 0.02, width: 3.2, rotationY: 0 },
+  { category: 'Lácteos', x: -1.75, z: ROOM.minZ + SHELF_DEPTH / 2 + 0.02, width: 3.2, rotationY: 0, kind: 'fridge' },
+  { category: 'Bebidas', x: 1.75, z: ROOM.minZ + SHELF_DEPTH / 2 + 0.02, width: 3.2, rotationY: 0, kind: 'fridge' },
   { category: 'Limpieza', x: 0, z: -1.4, width: 2.6, rotationY: 0 }
 ];
 
 /** Mostrador con la caja, a la derecha de la entrada. */
 export const COUNTER = { x: 2.55, z: 3.3, width: 2.3, depth: 0.7, height: 1.0 } as const;
+
+/** Don Pepe atiende detrás del mostrador, mirando hacia adentro de la tienda. */
+export const CASHIER = { x: 2.75, z: 4.3 } as const;
+/** Zona del cajero (detrás del mostrador): no se puede entrar. */
+export const CASHIER_ZONE = { minX: COUNTER.x - COUNTER.width / 2, maxX: ROOM.maxX, minZ: COUNTER.z + COUNTER.depth / 2, maxZ: ROOM.maxZ } as const;
+
+/** Decoración que ocupa piso (adentro y en la vereda). */
+export const DECOR = {
+  plant: { x: -3.55, z: 4.4, size: 0.5 },
+  sacks: { x: -3.5, z: 3.1, w: 0.55, d: 0.75 },
+  planters: [
+    { x: -3.5, z: 7.4, size: 0.7 },
+    { x: 3.5, z: 7.4, size: 0.7 }
+  ]
+} as const;
 
 // ---------------------------------------------------------------- Productos
 
@@ -126,12 +148,25 @@ export interface Box2D {
 /** Huella en el piso de una góndola, ya girada. */
 export function shelfFootprint(s: ShelfDef): Box2D {
   const sideways = Math.abs(Math.sin(s.rotationY)) > 0.5;
-  const halfX = (sideways ? SHELF_DEPTH : s.width) / 2;
-  const halfZ = (sideways ? s.width : SHELF_DEPTH) / 2;
-  return { minX: s.x - halfX, maxX: s.x + halfX, minZ: s.z - halfZ, maxZ: s.z + halfZ };
+  // El refrigerador sobresale hacia su frente (dirección en la que mira)
+  const front = s.kind === 'fridge' ? FRIDGE_FRONT : 0;
+  const depth = SHELF_DEPTH + front;
+  const shift = front / 2;
+  const cx = s.x + Math.sin(s.rotationY) * shift;
+  const cz = s.z + Math.cos(s.rotationY) * shift;
+  const halfX = (sideways ? depth : s.width) / 2;
+  const halfZ = (sideways ? s.width : depth) / 2;
+  return { minX: cx - halfX, maxX: cx + halfX, minZ: cz - halfZ, maxZ: cz + halfZ };
 }
 
-/** Todo lo que no se puede atravesar: góndolas, mostrador y la pared del frente (menos la puerta). */
+const square = (c: { x: number; z: number; size: number }): Box2D => ({
+  minX: c.x - c.size / 2,
+  maxX: c.x + c.size / 2,
+  minZ: c.z - c.size / 2,
+  maxZ: c.z + c.size / 2
+});
+
+/** Todo lo que no se puede atravesar: góndolas, mostrador, zona del cajero, decoración y la pared del frente (menos la puerta). */
 export function colliders(): Box2D[] {
   const wall = 0.1;
   return [
@@ -143,7 +178,16 @@ export function colliders(): Box2D[] {
       maxZ: COUNTER.z + COUNTER.depth / 2
     },
     { minX: ROOM.minX - 1, maxX: -DOOR_HALF_WIDTH, minZ: ROOM.maxZ - wall, maxZ: ROOM.maxZ + wall },
-    { minX: DOOR_HALF_WIDTH, maxX: ROOM.maxX + 1, minZ: ROOM.maxZ - wall, maxZ: ROOM.maxZ + wall }
+    { minX: DOOR_HALF_WIDTH, maxX: ROOM.maxX + 1, minZ: ROOM.maxZ - wall, maxZ: ROOM.maxZ + wall },
+    { ...CASHIER_ZONE },
+    square(DECOR.plant),
+    {
+      minX: DECOR.sacks.x - DECOR.sacks.w / 2,
+      maxX: DECOR.sacks.x + DECOR.sacks.w / 2,
+      minZ: DECOR.sacks.z - DECOR.sacks.d / 2,
+      maxZ: DECOR.sacks.z + DECOR.sacks.d / 2
+    },
+    ...DECOR.planters.map(square)
   ];
 }
 

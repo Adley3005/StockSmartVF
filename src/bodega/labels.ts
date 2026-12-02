@@ -244,3 +244,55 @@ export function floorTexture(): THREE.CanvasTexture {
   t.magFilter = THREE.NearestFilter;
   return t;
 }
+
+const HAND = '"Caveat", "DM Sans", cursive';
+
+/** Pizarra de ofertas escrita a mano (tiza sobre verde, marco de madera). */
+export function chalkboardTexture(title: string, lines: { text: string; price: string }[]): THREE.CanvasTexture {
+  const W = 768;
+  const H = 512;
+  const { c, ctx } = canvas(W, H);
+  ctx.fillStyle = '#8A5A3B';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#2F4A3A';
+  ctx.fillRect(22, 22, W - 44, H - 44);
+  ctx.fillStyle = '#F4F1E8';
+  ctx.textAlign = 'center';
+  ctx.font = `600 84px ${HAND}`;
+  ctx.fillText(title, W / 2, 110);
+  ctx.fillStyle = BRAND.ambar;
+  ctx.fillRect(W / 2 - 150, 128, 300, 4);
+  ctx.textAlign = 'left';
+  lines.slice(0, 4).forEach((l, i) => {
+    const y = 205 + i * 72;
+    ctx.fillStyle = '#F4F1E8';
+    ctx.font = `600 52px ${HAND}`;
+    let text = l.text;
+    while (ctx.measureText(text).width > W - 300 && text.length > 4) text = text.slice(0, -2);
+    if (text !== l.text) text = text.trimEnd() + '…';
+    ctx.fillText(text, 60, y);
+    ctx.fillStyle = '#FFE28A';
+    ctx.textAlign = 'right';
+    ctx.fillText(l.price, W - 60, y);
+    ctx.textAlign = 'left';
+  });
+  return toTexture(c);
+}
+
+/** Esfera del reloj de pared (las agujas se dibujan aparte y se mueven). */
+export function clockFaceTexture(): THREE.CanvasTexture {
+  const { c, ctx } = canvas(256, 256);
+  ctx.fillStyle = '#FFFDF7';
+  ctx.beginPath();
+  ctx.arc(128, 128, 124, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = BRAND.espresso;
+  ctx.font = `800 30px ${DISPLAY}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let h = 1; h <= 12; h++) {
+    const a = (h / 12) * Math.PI * 2;
+    ctx.fillText(String(h), 128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96);
+  }
+  return toTexture(c);
+}

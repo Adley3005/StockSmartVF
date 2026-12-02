@@ -4,6 +4,9 @@ import { Canvas } from '@react-three/fiber';
 import { MousePointerClick, Move, ScanBarcode, ArrowLeft } from 'lucide-react';
 import { INITIAL_PRODUCTS } from '../data/mockData';
 import { Store } from './Store';
+import { Street } from './Street';
+import { Decor } from './Decor';
+import { Cashier } from './Cashier';
 import { Shelves } from './Shelves';
 import { Player, PlayerHandle } from './Player';
 import { HeldProduct } from './HeldProduct';
@@ -13,6 +16,7 @@ import { ROOM } from './layout';
 type Mode = 'paused' | 'walking' | 'inspecting';
 
 const STORE_NAME = 'Minimarket Don Pepe';
+const SKY = '#D6DBDF';
 const isTouchOnly = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
 
 /**
@@ -65,12 +69,14 @@ export const BodegaApp: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 bg-[#CFE3EE] select-none ${
+      className={`fixed inset-0 bg-[#D6DBDF] select-none ${
         mode === 'walking' && freeMode ? (hoveredId ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing') : ''
       }`}
     >
       <Canvas camera={{ fov: 70, near: 0.03, far: 120 }} dpr={[1, 2]} gl={{ antialias: true }}>
-        <color attach="background" args={['#CFE3EE']} />
+        {/* Cielo gris "panza de burro" de Lima; la niebla esconde el final de la calle */}
+        <color attach="background" args={[SKY]} />
+        <fog attach="fog" args={[SKY, 22, 62]} />
         <hemisphereLight args={['#FFFFFF', '#C8B89A', 1.1]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[4, 9, 12]} intensity={1.1} />
@@ -78,7 +84,10 @@ export const BodegaApp: React.FC = () => {
           <pointLight key={z} position={[0, ROOM.height - 0.3, z]} intensity={4} distance={9} decay={1.6} color="#FFF6E3" />
         ))}
 
+        <Street />
         <Store storeName={STORE_NAME} />
+        <Decor products={products} />
+        <Cashier />
         <Shelves ref={targets} products={products} hoveredId={mode === 'walking' ? hoveredId : null} selectedId={selected?.id ?? null} />
         {selectedProduct && selected && <HeldProduct key={selected.id} product={selectedProduct} from={selected.from} />}
 

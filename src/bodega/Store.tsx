@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { COUNTER, DOOR_HALF_WIDTH, ROOM, STREET_MAX_Z } from './layout';
+import { COUNTER, DOOR_HALF_WIDTH, ROOM } from './layout';
 import { BRAND, awningTexture, floorTexture, signTexture } from './labels';
 
 /** Inclinación del toldo (radianes desde la horizontal). */
@@ -38,17 +38,6 @@ export const Store: React.FC<{ storeName: string }> = ({ storeName }) => {
         <planeGeometry args={[width, depth]} />
         <meshStandardMaterial map={tex.floor} roughness={0.8} />
       </mesh>
-      {/* Vereda */}
-      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.005, (ROOM.maxZ + STREET_MAX_Z + 3) / 2]}>
-        <planeGeometry args={[width + 6, STREET_MAX_Z + 3 - ROOM.maxZ]} />
-        <meshStandardMaterial color="#B9B2A6" roughness={1} />
-      </mesh>
-      {/* Pista */}
-      <mesh rotation-x={-Math.PI / 2} position={[cx, -0.01, STREET_MAX_Z + 8]}>
-        <planeGeometry args={[60, 10]} />
-        <meshStandardMaterial color="#5E5A55" roughness={1} />
-      </mesh>
-
       {/* Paredes: fondo, costados y techo */}
       <mesh position={[cx, H / 2, ROOM.minZ - 0.05]} material={wallMat}>
         <boxGeometry args={[width + 0.2, H, 0.1]} />
@@ -128,7 +117,8 @@ export const Store: React.FC<{ storeName: string }> = ({ storeName }) => {
           <boxGeometry args={[0.4, 0.22, 0.35]} />
           <meshStandardMaterial color="#2B2B2B" />
         </mesh>
-        <mesh position={[0, COUNTER.height / 2, COUNTER.depth / 2 + 0.006]}>
+        {/* El letrero mira a los clientes (hacia adentro de la tienda) */}
+        <mesh position={[0, COUNTER.height / 2, -COUNTER.depth / 2 - 0.006]} rotation-y={Math.PI}>
           <planeGeometry args={[0.9, 0.28]} />
           <meshStandardMaterial map={tex.caja} />
         </mesh>

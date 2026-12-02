@@ -8,7 +8,7 @@ import { BodegaApp } from './BodegaApp';
  * se esperan las tipografías de marca (si no cargan, se usan las del sistema).
  */
 async function start() {
-  const fonts = ['800 64px "Bricolage Grotesque"', '700 30px "DM Sans"', '500 20px "JetBrains Mono"'];
+  const fonts = ['800 64px "Bricolage Grotesque"', '700 30px "DM Sans"', '500 20px "JetBrains Mono"', '600 52px "Caveat"'];
   await Promise.race([
     Promise.all(fonts.map((f) => document.fonts.load(f))),
     new Promise((resolve) => setTimeout(resolve, 2500))
