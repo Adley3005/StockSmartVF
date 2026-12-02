@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useBodega } from '../../context/BodegaContext';
 import { Product } from '../../types';
 import { Truck, AlertTriangle, X, Check } from 'lucide-react';
-import { formatDateShort, getExpiryDetails, formatUnitPlural } from '../../utils/helpers';
+import { formatDateShort, getExpiryDetails, formatUnitPlural, getTodayISO } from '../../utils/helpers';
+import { LIMITS } from '../../domain/validation';
 
 interface ReceiveStockModalProps {
   product: Product | null;
@@ -49,10 +50,9 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
       setError('Escribe la fecha de vencimiento que figura en el empaque.');
       return;
     }
-    if (quantity > 0) {
-      receiveStock(product.id, quantity, newExpiryDate);
-      onClose();
-    }
+    const result = receiveStock(product.id, quantity, newExpiryDate);
+    if (result.ok) onClose();
+    else setError(result.error ?? 'No se pudo registrar.');
   };
 
   return (
@@ -128,13 +128,14 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
             <input
               type="number"
               min="1"
+              max={LIMITS.maxUnits}
               value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+              onChange={(e) => { setQuantity(Math.min(LIMITS.maxUnits, Math.max(1, parseInt(e.target.value) || 1))); setError(null); }}
               className="w-24 h-11 text-center font-mono font-black text-xl rounded-xl border-2 border-slate-300 focus:border-emerald-600 outline-none"
             />
             <button
               type="button"
-              onClick={() => setQuantity(quantity + 1)}
+              onClick={() => setQuantity(Math.min(LIMITS.maxUnits, quantity + 1))}
               className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xl flex items-center justify-center cursor-pointer active:scale-95"
             >
               +
@@ -153,6 +154,7 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
           <input
             type="date"
             required
+            min={getTodayISO()}
             value={newExpiryDate}
             onChange={(e) => { setNewExpiryDate(e.target.value); setError(null); }}
             className="w-full p-2.5 bg-white text-xs font-bold font-mono rounded-xl border-2 border-slate-300 outline-none focus:border-emerald-600 text-center text-sm"

@@ -33,10 +33,7 @@ export const MermaModal: React.FC<MermaModalProps> = ({ product, isOpen, onClose
   if (!isOpen || !product) return null;
 
   const handleConfirm = () => {
-    if (quantity > 0) {
-      reportMerma(product.id, quantity, reason);
-      onClose();
-    }
+    if (reportMerma(product.id, quantity, reason).ok) onClose();
   };
 
   return (

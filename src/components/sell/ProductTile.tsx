@@ -28,6 +28,8 @@ export const ProductTile: React.FC<ProductTileProps> = ({
 }) => {
   const status = getStockStatus(product);
   const inCart = inCartQty > 0;
+  // Ya están en la canasta todas las unidades que hay
+  const atMax = inCartQty >= product.stock;
 
   return (
     <div
@@ -82,8 +84,9 @@ export const ProductTile: React.FC<ProductTileProps> = ({
           </button>
           <button
             onClick={onAdd}
-            aria-label={`Agregar otro ${product.name}`}
-            className="w-11 h-11 rounded-2xl bg-ambar hover:bg-ambar-hover text-espresso flex items-center justify-center active:scale-90 transition"
+            disabled={atMax}
+            aria-label={atMax ? `No quedan más de ${product.name}` : `Agregar otro ${product.name}`}
+            className="w-11 h-11 rounded-2xl bg-ambar hover:bg-ambar-hover text-espresso flex items-center justify-center active:scale-90 transition disabled:bg-slate-100 disabled:text-slate-400 disabled:active:scale-100"
           >
             <Plus className="w-5 h-5" />
           </button>

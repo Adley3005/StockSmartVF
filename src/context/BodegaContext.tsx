@@ -19,13 +19,28 @@ import {
   calculateSuggestedOrderQty,
   getTodayISO,
   formatLongDate,
-  getUnitPluralName
+  getUnitPluralName,
+  formatUnitPlural
 } from '../utils/helpers';
 import { newId } from '../domain/ids';
 import { round2 } from '../domain/money';
 import { addLot, adjustToCount, deductStockFefo, restoreStockToLots, withLots } from '../domain/inventory';
 import { addFiadoPurchase, applyAbono, removeFiadoPurchase } from '../domain/fiados';
-import { cartTotalOf, completedSalesOn, formatTicket, planDeduction, toSaleItems, topSellers } from '../domain/sales';
+import { buildSale, cartTotalOf, completedSalesOn, formatTicket, topSellers } from '../domain/sales';
+import {
+  addToCartLine,
+  checkMerma,
+  checkNewProduct,
+  checkProductEdit,
+  checkReceive,
+  checkLotExpiry,
+  findCartProblems,
+  maxSellable,
+  parseUnits,
+  refreshCart,
+  setCartLine
+} from '../domain/validation';
+import { checkQuickFix, needsExpiryForCount } from '../domain/stockCount';
 import {
   clearBodegaData,
   loadBodegaData,
@@ -43,6 +58,22 @@ import { DEMO_PROFILE, cleanName, cleanPersonName, normalizeMethods } from '../d
 
 type InventoryFilter = 'todos' | 'agotados' | 'bajos' | 'vencidos' | 'por_vencer';
 type ToastType = 'info' | 'warning' | 'success' | 'danger';
+
+/** Acción que puede traer un aviso: "Sí tengo, corregir" abre la corrección rápida de stock. */
+export interface ToastAction {
+  kind: 'fix-stock';
+  label: string;
+  productId: string;
+  /** Unidades que la persona quería tener en la canasta. */
+  wanted: number;
+}
+
+/** Un ajuste de conteo. `expiryDate` solo hace falta si suben unidades de un producto sin lotes. */
+export interface CountAdjustment {
+  productId: string;
+  physicalCount: number;
+  expiryDate?: string;
+}
 
 export interface TopSeller {
   productId: string;
@@ -67,10 +98,14 @@ interface BodegaContextType {
   stockCounts: { agotados: number; bajos: number; ok: number; total: number };
   expiryCounts: { vencidos: number; porVencer: number; vigente: number; total: number };
   addProduct: (data: NewProductInput) => { ok: boolean; error?: string };
-  receiveStock: (productId: string, quantityToAdd: number, newExpiryDate: string) => void;
-  adjustStockCount: (adjustments: { productId: string; physicalCount: number }[]) => void;
-  reportMerma: (productId: string, quantity: number, reason: string) => void;
-  editProduct: (productId: string, updates: ProductEdit) => void;
+  receiveStock: (productId: string, quantityToAdd: number, newExpiryDate: string) => { ok: boolean; error?: string };
+  adjustStockCount: (adjustments: CountAdjustment[]) => { ok: boolean; error?: string };
+  /** "Sí tengo, corregir": ajusta el stock al conteo y deja en la canasta hasta `wanted` unidades. */
+  correctStockFromCounter: (productId: string, physicalCount: number, expiryDate: string, wanted: number) => { ok: boolean; error?: string };
+  /** Último día (Lima) en que se hizo un conteo en este equipo. */
+  lastStockCountDay: string | null;
+  reportMerma: (productId: string, quantity: number, reason: string) => { ok: boolean; error?: string };
+  editProduct: (productId: string, updates: ProductEdit) => { ok: boolean; error?: string };
   deleteProduct: (productId: string) => void;
   stockAdjustments: StockAdjustmentRecord[];
   supplierOrderItems: { product: Product; suggestedQty: number }[];
@@ -86,7 +121,7 @@ interface BodegaContextType {
 
   // Ventas
   sales: SaleTransaction[];
-  processSale: (paymentMethod: PaymentMethod, amountPaid?: number, customerId?: string) => Promise<{ success: boolean; ticketNumber: string }>;
+  processSale: (paymentMethod: PaymentMethod, amountPaid?: number, customerId?: string) => Promise<{ success: boolean; ticketNumber: string; error?: string }>;
   undoLastSale: () => void;
   canUndoSale: boolean;
   undoTimeRemaining: number;
@@ -121,8 +156,8 @@ interface BodegaContextType {
   resetToDemoData: () => void;
 
   // Avisos
-  toastAlert: { id: string; message: string; type: ToastType } | null;
-  showToast: (message: string, type?: ToastType) => void;
+  toastAlert: { id: string; message: string; type: ToastType; action?: ToastAction } | null;
+  showToast: (message: string, type?: ToastType, action?: ToastAction) => void;
   clearToast: () => void;
 }
 
@@ -173,18 +208,20 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
   const [isOnline, setIsOnline] = useState<boolean>(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
 
   const [shift, setShift] = useState<string>(() => savedSettings?.shift ?? 'Mañana');
+  const [lastStockCountDay, setLastStockCountDay] = useState<string | null>(() => savedSettings?.lastStockCountDay ?? null);
 
   const [toastAlert, setToastAlert] = useState<BodegaContextType['toastAlert']>(null);
 
   // ---------- Avisos ----------
-  const showToast = useCallback((message: string, type: ToastType = 'info') => {
-    setToastAlert({ id: newId('toast'), message, type });
+  const showToast = useCallback((message: string, type: ToastType = 'info', action?: ToastAction) => {
+    setToastAlert({ id: newId('toast'), message, type, ...(action ? { action } : {}) });
   }, []);
   const clearToast = useCallback(() => setToastAlert(null), []);
 
   useEffect(() => {
     if (!toastAlert) return;
-    const timer = setTimeout(() => setToastAlert(null), 3500);
+    // Con un botón, el aviso dura más para que alcance a tocarlo
+    const timer = setTimeout(() => setToastAlert(null), toastAlert.action ? 8000 : 3500);
     return () => clearTimeout(timer);
   }, [toastAlert]);
 
@@ -249,8 +286,8 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
   }, [cloud, cloudReady, uid, products, customers, sales, stockAdjustments, ticketCounter, savedProfile]);
 
   useEffect(() => {
-    saveDeviceSettings({ shift, cashier: profile.ownerName });
-  }, [shift, profile.ownerName]);
+    saveDeviceSettings({ shift, cashier: profile.ownerName, ...(lastStockCountDay ? { lastStockCountDay } : {}) });
+  }, [shift, profile.ownerName, lastStockCountDay]);
 
   // ---------- Conexión real (sin simulaciones) ----------
   useEffect(() => {
@@ -309,8 +346,10 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
     return { totalDebt: round2(totalDebt), debtorCount, overLimitCount };
   }, [customers]);
 
-  const cartTotal = useMemo(() => cartTotalOf(cart), [cart]);
-  const cartItemsCount = useMemo(() => cart.reduce((n, i) => n + i.quantity, 0), [cart]);
+  // La canasta siempre muestra el producto vigente (precio y stock de ahora)
+  const liveCart = useMemo(() => refreshCart(cart, products), [cart, products]);
+  const cartTotal = useMemo(() => cartTotalOf(liveCart), [liveCart]);
+  const cartItemsCount = useMemo(() => liveCart.reduce((n, i) => n + i.quantity, 0), [liveCart]);
 
   const supplierOrderItems = useMemo(
     () =>
@@ -340,30 +379,44 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
   }, [undoTimeRemaining]);
 
   // ---------- Canasta ----------
-  const addToCart = (product: Product, quantity = 1) => {
-    const stockStatus = getStockStatus(product);
-    if (getExpiryDetails(product).status === 'Vencido') {
-      showToast(`¡Cuidado! "${product.name}" está vencido. Mejor no venderlo.`, 'danger');
-    } else if (stockStatus === 'Agotado') {
-      showToast(`"${product.name}" figura con 0 unidades.`, 'warning');
-    } else if (stockStatus === 'Bajo') {
-      showToast(
-        `Quedan solo ${product.stock} ${product.stock === 1 ? product.unit : getUnitPluralName(product.unit)} de "${product.name}".`,
-        'info'
-      );
-    }
-    setCart((prev) =>
-      prev.some((i) => i.product.id === product.id)
-        ? prev.map((i) => (i.product.id === product.id ? { ...i, quantity: i.quantity + quantity } : i))
-        : [...prev, { product, quantity }]
+  // Nunca se pone en la canasta más de lo que hay en stock.
+  const notEnoughToast = (p: Product, wanted: number) => {
+    const max = maxSellable(p);
+    showToast(
+      max === 0
+        ? `El sistema dice que "${p.name}" está agotado.`
+        : `El sistema dice que solo quedan ${formatUnitPlural(max, p.unit)} de "${p.name}".`,
+      'warning',
+      { kind: 'fix-stock', label: 'Sí tengo, corregir', productId: p.id, wanted }
     );
+  };
+
+  const addToCart = (product: Product, quantity = 1) => {
+    const p = products.find((x) => x.id === product.id);
+    if (!p) {
+      showToast(`"${product.name}" ya no está en tus productos.`, 'danger');
+      return;
+    }
+    const change = addToCartLine(cart, p, quantity);
+    if (change.capped) {
+      notEnoughToast(p, (cart.find((i) => i.product.id === p.id)?.quantity ?? 0) + quantity);
+    } else if (getExpiryDetails(p).status === 'Vencido') {
+      showToast(`¡Cuidado! "${p.name}" está vencido. Mejor no venderlo.`, 'danger');
+    } else if (getStockStatus(p) === 'Bajo' && change.quantity === 1) {
+      showToast(`Quedan solo ${formatUnitPlural(p.stock, p.unit)} de "${p.name}".`, 'info');
+    }
+    setCart(change.cart);
   };
 
   const removeFromCart = (productId: string) => setCart((prev) => prev.filter((i) => i.product.id !== productId));
 
   const updateCartQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) return removeFromCart(productId);
-    setCart((prev) => prev.map((i) => (i.product.id === productId ? { ...i, quantity } : i)));
+    const p = products.find((x) => x.id === productId);
+    if (!p) return removeFromCart(productId);
+    const change = setCartLine(cart, p, quantity);
+    if (change.capped) notEnoughToast(p, quantity);
+    setCart(change.cart);
   };
 
   const clearCart = () => setCart([]);
@@ -373,35 +426,52 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
     paymentMethod: PaymentMethod,
     amountPaid?: number,
     customerId?: string
-  ): Promise<{ success: boolean; ticketNumber: string }> => {
-    if (cart.length === 0) return { success: false, ticketNumber: '' };
+  ): Promise<{ success: boolean; ticketNumber: string; error?: string }> => {
+    if (cart.length === 0) return { success: false, ticketNumber: '', error: 'La canasta está vacía.' };
 
     const ticketNumber = formatTicket(ticketCounter + 1);
-    const total = cartTotal;
     const today = getTodayISO();
-    const { deducted, deductedLots } = planDeduction(cart, products);
-
-    const sale: SaleTransaction = {
-      id: newId('sale'),
-      ticketNumber,
-      timestamp: new Date().toISOString(),
-      items: toSaleItems(cart),
-      total,
+    // Se arma con el stock y los precios vigentes; si algo no cuadra, no se cobra
+    const result = buildSale({
+      cart,
+      products,
+      customers,
+      acceptedMethods: profile.paymentMethods,
       paymentMethod,
-      amountPaid: round2(amountPaid ?? total),
-      change: amountPaid && amountPaid > total ? round2(amountPaid - total) : 0,
+      amountPaid,
       customerId,
-      status: 'COMPLETED',
-      deducted,
-      deductedLots
-    };
+      ticketNumber,
+      saleId: newId('sale'),
+      timestamp: new Date().toISOString()
+    });
+    if (!result.ok) {
+      // Si el problema es el stock, la canasta queda con lo que sí se puede vender
+      const problems = findCartProblems(liveCart, products);
+      if (problems.length > 0) {
+        setCart(
+          liveCart.flatMap((i) => {
+            const q = Math.min(i.quantity, maxSellable(i.product));
+            return q > 0 ? [{ product: i.product, quantity: q }] : [];
+          })
+        );
+      }
+      const short = problems.find((x) => x.kind === 'not-enough-stock');
+      showToast(
+        result.error,
+        'danger',
+        short ? { kind: 'fix-stock', label: 'Sí tengo, corregir', productId: short.productId, wanted: short.requested } : undefined
+      );
+      return { success: false, ticketNumber: '', error: result.error };
+    }
+    const sale = result.value;
+    const { deducted, total } = sale;
 
     setTicketCounter((n) => n + 1);
     setProducts((prev) => prev.map((p) => (deducted[p.id] === undefined ? p : deductStockFefo(p, deducted[p.id]))));
     setSales((prev) => [sale, ...prev]);
 
     if (paymentMethod === 'Fiado' && customerId) {
-      const description = `Compra fiada (${cart.map((i) => `${i.quantity} ${i.product.name}`).join(', ')})`;
+      const description = `Compra fiada (${sale.items.map((i) => `${i.quantity} ${i.name}`).join(', ')})`;
       const movementId = newId('mov');
       setCustomers((prev) =>
         prev.map((c) => (c.id === customerId ? addFiadoPurchase(c, total, description, ticketNumber, movementId, today) : c))
@@ -442,33 +512,33 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
   };
 
   // ---------- Inventario ----------
+  // Cada acción valida lo escrito; si algo no es válido, devuelve el error y no cambia nada.
   const receiveStock = (productId: string, quantityToAdd: number, newExpiryDate: string) => {
-    const qty = Math.floor(quantityToAdd);
-    if (!newExpiryDate) {
-      showToast('Indica la fecha de vencimiento del lote nuevo.', 'danger');
-      return;
+    const today = getTodayISO();
+    if (!products.some((p) => p.id === productId)) return { ok: false, error: 'Ese producto ya no existe.' };
+    const check = checkReceive(quantityToAdd, newExpiryDate, today);
+    if (!check.ok) {
+      showToast(check.error, 'danger');
+      return { ok: false, error: check.error };
     }
-    if (qty <= 0) {
-      showToast('La cantidad recibida debe ser mayor que 0.', 'danger');
-      return;
-    }
-    const lot: Lot = { id: newId('lot'), quantity: qty, expiryDate: newExpiryDate, receivedAt: getTodayISO() };
+    const lot: Lot = { id: newId('lot'), quantity: check.value.quantity, expiryDate: check.value.expiryDate, receivedAt: today };
     setProducts((prev) => prev.map((p) => (p.id === productId ? addLot(p, lot) : p)));
-    showToast(`Recibido: +${qty} unidades.`, 'success');
+    showToast(`Recibido: +${check.value.quantity} unidades.`, 'success');
+    return { ok: true };
   };
 
-  const adjustStockCount = (adjustments: { productId: string; physicalCount: number }[]) => {
-    if (adjustments.length === 0) return;
+  /**
+   * Aplica conteos ya validados: calcula con el estado vigente (fuera del updater),
+   * guarda un StockAdjustmentRecord por producto que cambió y devuelve los productos nuevos.
+   */
+  const applyCounts = (items: { product: Product; count: number; expiryDate?: string }[]) => {
     const today = getTodayISO();
     const timestamp = new Date().toISOString();
-
-    // Se calcula con el estado vigente, fuera del updater
     const records: StockAdjustmentRecord[] = [];
     const updated = new Map<string, Product>();
-    for (const adj of adjustments) {
-      const p = products.find((x) => x.id === adj.productId);
-      if (!p) continue;
-      const next = adjustToCount(p, adj.physicalCount, newId('lot'), today);
+    for (const { product: p, count, expiryDate } of items) {
+      if (p.stock === count) continue;
+      const next = adjustToCount(p, count, newId('lot'), today, expiryDate);
       updated.set(p.id, next);
       records.push({
         id: newId('adj'),
@@ -480,73 +550,126 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
         difference: next.stock - p.stock
       });
     }
+    if (records.length > 0) {
+      setProducts((prev) => prev.map((p) => updated.get(p.id) ?? p));
+      setStockAdjustments((prev) => [...records, ...prev]);
+    }
+    return { updated, records };
+  };
 
-    setProducts((prev) => prev.map((p) => updated.get(p.id) ?? p));
-    setStockAdjustments((prev) => [...records, ...prev]);
-    showToast(`Conteo guardado (${records.length} ${records.length === 1 ? 'producto' : 'productos'}).`, 'success');
+  const adjustStockCount = (adjustments: CountAdjustment[]) => {
+    const today = getTodayISO();
+
+    // Primero se valida todo: si un conteo no es válido, no se guarda ninguno
+    const items: { product: Product; count: number; expiryDate?: string }[] = [];
+    for (const adj of adjustments) {
+      const p = products.find((x) => x.id === adj.productId);
+      const name = p?.name ?? 'un producto';
+      const c = parseUnits(adj.physicalCount, 0, 'El conteo');
+      let error = c.ok ? undefined : `${c.error} (${name})`;
+      if (!error && p && needsExpiryForCount(p, c.value!)) {
+        const e = checkLotExpiry(adj.expiryDate ?? '', today);
+        if (!e.ok) error = `${e.error} (${name})`;
+      }
+      if (error) {
+        showToast(error, 'danger');
+        return { ok: false, error };
+      }
+      if (p) items.push({ product: p, count: c.value!, expiryDate: adj.expiryDate });
+    }
+
+    // Contar sin diferencias también es un conteo: se anota el día
+    setLastStockCountDay(today);
+    const { records } = applyCounts(items);
+    showToast(
+      records.length === 0
+        ? 'Conteo guardado: todo coincide con el sistema.'
+        : `Conteo guardado (${records.length} ${records.length === 1 ? 'producto' : 'productos'}).`,
+      'success'
+    );
+    return { ok: true };
+  };
+
+  const correctStockFromCounter = (productId: string, physicalCount: number, expiryDate: string, wanted: number) => {
+    const p = products.find((x) => x.id === productId);
+    if (!p) return { ok: false, error: 'Ese producto ya no existe.' };
+    const check = checkQuickFix(p, physicalCount, expiryDate, getTodayISO());
+    if (!check.ok) return { ok: false, error: check.error };
+
+    const { count } = check.value!;
+    const { updated } = applyCounts([{ product: p, count, expiryDate: check.value!.expiryDate }]);
+    const next = updated.get(p.id) ?? p;
+
+    // La canasta queda con lo que quería vender, sin pasar de lo que ahora hay
+    const inCart = Math.min(Math.max(0, Math.floor(wanted)), maxSellable(next));
+    setCart(setCartLine(cart, next, inCart).cart);
+    showToast(
+      count === 0
+        ? `Listo: "${p.name}" quedó en 0.`
+        : `Listo: ahora hay ${formatUnitPlural(count, p.unit)} de "${p.name}"${inCart > 0 ? ` y ${inCart} en la canasta` : ''}.`,
+      'success'
+    );
+    return { ok: true };
   };
 
   const reportMerma = (productId: string, quantity: number, reason: string) => {
     const p = products.find((x) => x.id === productId);
-    if (!p) return;
-    const qty = Math.min(Math.floor(quantity), p.stock);
-    if (qty <= 0) {
-      showToast('No hay unidades para retirar.', 'warning');
-      return;
+    if (!p) return { ok: false, error: 'Ese producto ya no existe.' };
+    const check = checkMerma(p, quantity);
+    if (!check.ok) {
+      showToast(check.error, 'warning');
+      return { ok: false, error: check.error };
     }
     // Sale primero lo que vence antes (normalmente, lo vencido)
-    setProducts((prev) => prev.map((x) => (x.id === productId ? deductStockFefo(x, qty) : x)));
-    showToast(`Merma registrada: −${qty} (${reason}).`, 'warning');
+    setProducts((prev) => prev.map((x) => (x.id === productId ? deductStockFefo(x, check.value) : x)));
+    showToast(`Merma registrada: −${check.value} (${reason}).`, 'warning');
+    return { ok: true };
   };
 
   const addProduct = (data: NewProductInput): { ok: boolean; error?: string } => {
-    const name = data.name.trim().replace(/\s+/g, ' ');
-    const barcode = data.barcode.trim();
-    if (!name) return { ok: false, error: 'Escribe el nombre del producto.' };
-    if (data.price <= 0) return { ok: false, error: 'El precio de venta debe ser mayor que 0.' };
-    if (data.initialStock > 0 && !data.expiryDate) {
-      return { ok: false, error: 'Si entra con stock, indica la fecha de vencimiento.' };
-    }
-    if (products.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
-      return { ok: false, error: `Ya existe "${name}". Búscalo en la lista.` };
-    }
-    if (barcode && products.some((p) => p.barcode === barcode)) {
-      return { ok: false, error: 'Ese código de barras ya es de otro producto.' };
-    }
+    const today = getTodayISO();
+    const check = checkNewProduct(data, products, today);
+    if (!check.ok) return { ok: false, error: check.error };
+    const clean = check.value;
 
-    const id = newId('prod');
     const lots: Lot[] =
-      data.initialStock > 0
-        ? [{ id: newId('lot'), quantity: Math.floor(data.initialStock), expiryDate: data.expiryDate, receivedAt: getTodayISO() }]
+      clean.initialStock > 0
+        ? [{ id: newId('lot'), quantity: clean.initialStock, expiryDate: clean.expiryDate, receivedAt: today }]
         : [];
     const product = withLots(
       {
-        id,
-        name,
+        id: newId('prod'),
+        name: clean.name,
         category: data.category,
         unit: data.unit,
-        price: round2(data.price),
-        cost: round2(data.cost),
+        price: clean.price,
+        cost: clean.cost,
         stock: 0,
-        minStock: Math.max(0, Math.floor(data.minStock)),
-        barcode,
-        expiryDate: data.expiryDate,
+        minStock: clean.minStock,
+        barcode: clean.barcode,
+        expiryDate: clean.expiryDate,
         lots: []
       },
       lots
     );
     setProducts((prev) => [product, ...prev]);
-    showToast(`"${name}" agregado a tus productos.`, 'success');
+    showToast(`"${clean.name}" agregado a tus productos.`, 'success');
     return { ok: true };
   };
 
   const editProduct = (productId: string, updates: ProductEdit) => {
-    const clean: ProductEdit = { ...updates };
-    if (clean.price !== undefined) clean.price = round2(Math.max(0, clean.price));
-    if (clean.cost !== undefined) clean.cost = round2(Math.max(0, clean.cost));
-    if (clean.minStock !== undefined) clean.minStock = Math.max(0, Math.floor(clean.minStock));
-    setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, ...clean } : p)));
+    const p = products.find((x) => x.id === productId);
+    if (!p) return { ok: false, error: 'Ese producto ya no existe.' };
+    const check = checkProductEdit({
+      price: updates.price ?? p.price,
+      cost: updates.cost ?? p.cost,
+      minStock: updates.minStock ?? p.minStock
+    });
+    if (!check.ok) return { ok: false, error: check.error };
+    const clean: ProductEdit = { ...updates, ...check.value };
+    setProducts((prev) => prev.map((x) => (x.id === productId ? { ...x, ...clean } : x)));
     showToast('Producto actualizado.', 'success');
+    return { ok: true };
   };
 
   const deleteProduct = (productId: string) => {
@@ -670,13 +793,15 @@ export const BodegaProvider: React.FC<{ children: ReactNode; uid?: string; owner
         expiryCounts,
         addProduct,
         receiveStock,
+        correctStockFromCounter,
+        lastStockCountDay,
         adjustStockCount,
         reportMerma,
         editProduct,
         deleteProduct,
         stockAdjustments,
         supplierOrderItems,
-        cart,
+        cart: liveCart,
         addToCart,
         removeFromCart,
         updateCartQuantity,

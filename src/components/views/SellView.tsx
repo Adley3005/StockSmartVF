@@ -86,9 +86,11 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
   // Abrir el selector de cantidad (se escribe la cantidad exacta)
   const openQuantity = (product: Product) => {
     const existing = cart.find((ci) => ci.product.id === product.id);
-    setModalQty(existing ? existing.quantity : 1);
+    setModalQty(Math.min(existing ? existing.quantity : 1, Math.max(1, product.stock)));
     setQuantityModalProduct(product);
   };
+  // Tope del selector: no se puede pedir más de lo que hay
+  const modalMax = quantityModalProduct ? Math.max(0, quantityModalProduct.stock) : 0;
 
   const handleConfirmCustomQty = () => {
     if (quantityModalProduct) {
@@ -117,7 +119,9 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
 
     try {
       const finalPaid = paymentMethod === 'Efectivo' ? (cashGivenNumber || cartTotal) : cartTotal;
-      await processSale(paymentMethod, finalPaid, paymentMethod === 'Fiado' ? selectedCustomerId : undefined);
+      const result = await processSale(paymentMethod, finalPaid, paymentMethod === 'Fiado' ? selectedCustomerId : undefined);
+      // Si la venta no se hizo (stock, pago), el panel queda abierto para corregir
+      if (!result.success) return;
       setIsCheckoutDrawerOpen(false);
       setCashGiven('');
       setSelectedCustomerId('');
@@ -229,8 +233,9 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                       </span>
                       <button
                         onClick={() => addToCart(item.product, 1)}
-                        aria-label="Agregar uno"
-                        className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                        disabled={item.quantity >= item.product.stock}
+                        aria-label={item.quantity >= item.product.stock ? 'No quedan más' : 'Agregar uno'}
+                        className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold disabled:text-slate-300"
                       >
                         <Plus className="w-5 h-5" aria-hidden="true" />
                       </button>
@@ -338,8 +343,9 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
                     <span className="w-5 text-center font-bold font-mono">{item.quantity}</span>
                     <button
                       onClick={() => addToCart(item.product, 1)}
-                        aria-label="Agregar uno"
-                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold"
+                      disabled={item.quantity >= item.product.stock}
+                      aria-label={item.quantity >= item.product.stock ? 'No quedan más' : 'Agregar uno'}
+                      className="w-11 h-11 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold disabled:text-slate-300"
                     >
                       <Plus className="w-5 h-5" aria-hidden="true" />
                     </button>
@@ -386,6 +392,9 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               <p className="text-xs text-slate-600 mt-0.5 truncate">
                 {quantityModalProduct.name}
               </p>
+              <p className="text-xs font-bold text-slate-700 mt-1">
+                {modalMax === 0 ? 'Agotado: no hay unidades para vender.' : `Hay ${modalMax} en stock.`}
+              </p>
             </div>
 
             <div className="flex items-center justify-center gap-3 py-2">
@@ -398,13 +407,16 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
               <input
                 type="number"
                 min="1"
+                max={Math.max(1, modalMax)}
                 value={modalQty}
-                onChange={(e) => setModalQty(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => setModalQty(Math.min(Math.max(1, modalMax), Math.max(1, parseInt(e.target.value) || 1)))}
                 className="w-20 h-12 text-center font-mono font-black text-xl rounded-2xl border-2 border-slate-300 focus:border-emerald-600 outline-none"
               />
               <button
-                onClick={() => setModalQty(modalQty + 1)}
-                className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-black text-lg"
+                onClick={() => setModalQty(Math.min(modalMax, modalQty + 1))}
+                disabled={modalQty >= modalMax}
+                aria-label={modalQty >= modalMax ? 'No quedan más' : 'Uno más'}
+                className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-black text-lg disabled:text-slate-300"
               >
                 +
               </button>
@@ -413,6 +425,7 @@ export const SellView: React.FC<SellViewProps> = ({ onOpenScanner }) => {
             <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 onClick={handleConfirmCustomQty}
+                disabled={modalMax === 0}
                 className="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl"
               >
                 Confirmar

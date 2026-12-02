@@ -22,6 +22,7 @@ import { EditProductModal } from './components/modals/EditProductModal';
 import { NewCustomerModal } from './components/modals/NewCustomerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { NewProductModal } from './components/modals/NewProductModal';
+import { QuickStockFixModal } from './components/modals/QuickStockFixModal';
 
 import { Product, CustomerFiado } from './types';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
@@ -41,6 +42,8 @@ const BodegaApp: React.FC = () => {
   const [settingsInitialTab, setSettingsInitialTab] = useState<'settings' | 'plans'>('settings');
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
   const [isNewProductModalOpen, setIsNewProductModalOpen] = useState(false);
+  // "Sí tengo, corregir" desde el aviso del mostrador
+  const [stockFix, setStockFix] = useState<{ productId: string; wanted: number } | null>(null);
 
   // Item specific modals
   const [selectedProductForReceive, setSelectedProductForReceive] = useState<Product | null>(null);
@@ -78,6 +81,7 @@ const BodegaApp: React.FC = () => {
               <TodayView
                 onOpenSupplierOrder={() => setIsSupplierModalOpen(true)}
                 onOpenRetireModal={(prod) => setSelectedProductForMerma(prod)}
+                onOpenStockCount={() => setIsStockCountModalOpen(true)}
               />
             )}
 
@@ -130,6 +134,19 @@ const BodegaApp: React.FC = () => {
               <span className="leading-snug">{toastAlert.message}</span>
             </div>
 
+            {toastAlert.action && (
+              <button
+                onClick={() => {
+                  const { productId, wanted } = toastAlert.action!;
+                  clearToast();
+                  setStockFix({ productId, wanted });
+                }}
+                className="min-h-[44px] px-3 rounded-xl bg-ambar hover:bg-ambar-hover text-espresso text-[14px] font-black shrink-0"
+              >
+                {toastAlert.action.label}
+              </button>
+            )}
+
             <button onClick={clearToast} className="p-1 text-slate-400 hover:text-white shrink-0">
               <X className="w-4 h-4" />
             </button>
@@ -142,6 +159,15 @@ const BodegaApp: React.FC = () => {
         <SupplierOrderModal
           isOpen={isSupplierModalOpen}
           onClose={() => setIsSupplierModalOpen(false)}
+        />
+      )}
+
+      {stockFix && (
+        <QuickStockFixModal
+          key={stockFix.productId}
+          productId={stockFix.productId}
+          wanted={stockFix.wanted}
+          onClose={() => setStockFix(null)}
         />
       )}
 

@@ -1,12 +1,14 @@
 import React from 'react';
 import { useBodega } from '../../context/BodegaContext';
 import { Product } from '../../types';
-import { Ban, Truck, Users, CheckCircle2, ChevronRight } from 'lucide-react';
-import { getExpiryDetails, getStockStatus } from '../../utils/helpers';
+import { Ban, Truck, Users, CheckCircle2, ChevronRight, ClipboardCheck } from 'lucide-react';
+import { getExpiryDetails, getStockStatus, getTodayISO } from '../../utils/helpers';
+import { daysSinceCount, shouldRemindCount } from '../../domain/stockCount';
 
 interface TodayTasksProps {
   onOpenSupplierOrder: () => void;
   onOpenRetireModal: (product: Product) => void;
+  onOpenStockCount: () => void;
 }
 
 interface Task {
@@ -26,11 +28,12 @@ const listNames = (names: string[], max = 2): string => {
 };
 
 /**
- * "Para hoy": como máximo 3 tareas, una por tipo de acción (retirar, reponer, cobrar).
+ * "Para hoy": como máximo 3 tareas, una por tipo de acción (retirar, reponer, cobrar, contar).
+ * Contar es lo menos urgente: solo aparece si queda lugar.
  * Cada fila es un solo botón grande. Lo que ya muestra el semáforo no se repite aquí.
  */
-export const TodayTasks: React.FC<TodayTasksProps> = ({ onOpenSupplierOrder, onOpenRetireModal }) => {
-  const { products, customers, setActiveTab, setInventoryFilterInitial } = useBodega();
+export const TodayTasks: React.FC<TodayTasksProps> = ({ onOpenSupplierOrder, onOpenRetireModal, onOpenStockCount }) => {
+  const { products, customers, setActiveTab, setInventoryFilterInitial, lastStockCountDay } = useBodega();
 
   const expired = products.filter((p) => p.stock > 0 && getExpiryDetails(p).status === 'Vencido');
   const toRestock = products.filter((p) => getStockStatus(p) !== 'OK');
@@ -78,6 +81,19 @@ export const TodayTasks: React.FC<TodayTasksProps> = ({ onOpenSupplierOrder, onO
       detail: listNames(overLimit.map((c) => c.name)),
       actionLabel: 'Cobrar',
       onAction: () => setActiveTab('fiados')
+    });
+  }
+
+  if (tasks.length < 3 && shouldRemindCount(lastStockCountDay, getTodayISO())) {
+    const days = daysSinceCount(lastStockCountDay, getTodayISO());
+    tasks.push({
+      id: 'contar',
+      icon: <ClipboardCheck className="w-6 h-6" />,
+      iconTone: 'bg-slate-100 text-cacao',
+      title: 'Cuenta lo que tienes',
+      detail: days === null ? 'Así el sistema dice lo mismo que tu estante' : `Hace ${days} días que no cuentas`,
+      actionLabel: 'Contar',
+      onAction: onOpenStockCount
     });
   }
 

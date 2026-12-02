@@ -27,6 +27,8 @@ export interface BodegaData {
 export interface DeviceSettings {
   shift: string;
   cashier: string;
+  /** Último día (YYYY-MM-DD, Lima) en que se contó el stock en este equipo. */
+  lastStockCountDay?: string;
 }
 
 type LegacySaleItem = { product?: Product; quantity: number } & Partial<SaleItem>;

@@ -18,6 +18,7 @@ npm install          # dependencias
 npm run dev          # http://localhost:3000 (también expuesto en la red local: http://IP-PC:3000)
 npm run lint         # tsc --noEmit — debe terminar sin errores
 npm test             # pruebas (Vitest): reglas de negocio y sincronización
+npm run test:coverage # cobertura de src/domain (caja blanca)
 npm run emulators    # Firebase Auth + Firestore locales (necesita Java). Para usarlos: VITE_FIREBASE_EMULATORS=true
 npm run deploy:rules # publica firestore.rules (antes: npx firebase login)
 npm run build        # build de producción en dist/ — debe terminar sin errores
@@ -50,7 +51,7 @@ src/
 ├─ App.tsx                  # layout, pestaña activa, estado abierto/cerrado de los modales, toast
 ├─ types.ts                 # Product, Lot, SaleTransaction, CustomerFiado, StockAdjustmentRecord…
 ├─ context/BodegaContext.tsx  # estado de la app: conecta el dominio con las pantallas
-├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, money, ids
+├─ domain/                  # reglas de negocio PURAS con pruebas: inventory, fiados, sales, validation, stockCount, money, ids
 ├─ data/storage.ts          # guardado local (localStorage) con esquema y migraciones
 ├─ data/cloudSync.ts        # sincronización con Firestore: escribe solo los documentos que cambiaron
 ├─ firebase.ts              # inicializa Firebase (Auth + Firestore con caché offline)
@@ -77,8 +78,10 @@ src/
 - **Lotes y FEFO.** El stock de un producto es la suma de `lots[].quantity`. Las ventas descuentan primero del lote que vence antes. `expiryDate` del producto = vencimiento más próximo entre sus lotes (`getProductEarliestExpiry`).
 - **Recibir mercadería** crea un lote nuevo y **exige** una fecha de vencimiento. Nunca sobrescribe la fecha de los lotes existentes.
 - **Deshacer venta** devuelve exactamente lo descontado (`sale.deducted[productId]`), no la cantidad vendida, y **al mismo lote** del que salió (`sale.deductedLots`, ver `restoreStockToLots`). El ticket queda con `status: 'ANULADO'`. No se borra.
+- **Nunca se vende más de lo que hay.** La canasta no pasa del stock (`setCartLine`/`addToCartLine` en `validation.ts`) y `buildSale` rechaza la venta si una línea pide más que el stock vigente: lo cobrado siempre es igual a lo descontado. Las cantidades y montos escritos se validan con `parseUnits`/`parseMoney` (enteros, 2 decimales, topes de `LIMITS`); un valor inválido se rechaza con mensaje, no se corrige en silencio.
 - **Los tickets son correlativos** y nunca se reutiliza un número.
-- **Contar stock** solo ajusta los productos que el usuario modificó, y guarda un `StockAdjustmentRecord`.
+- **Contar stock** solo ajusta los productos que el usuario modificó, y guarda un `StockAdjustmentRecord`. Hay conteo **rápido** (agotados, por reponer y lo más vendido de 7 días: `quickCountProducts`) y **completo** (por pasillo). Si sube un producto sin lotes, se exige su vencimiento (`needsExpiryForCount`). El día del último conteo va en `stocksmart_device` (`lastStockCountDay`) y "Para hoy" recuerda contar a los 30 días, solo si queda lugar entre las 3 tareas.
+- **"Sí tengo, corregir":** cuando el mostrador dice que no alcanza, el aviso trae ese botón (`ToastAction`) y abre `QuickStockFixModal`; queda como ajuste de conteo (`correctStockFromCounter`) y la canasta se completa con lo que se quería vender.
 - **Abono mayor que la deuda:** el saldo queda en 0 y `registerAbono` devuelve `changeDue` (el vuelto). No se pierde.
 - **Las métricas se derivan de `sales`** (total del día, tickets, Top). No se guardan números fijos.
 - **Fechas:** usa siempre `getTodayISO()` y `formatLongDate()` (zona `America/Lima`). Nunca escribas una fecha "de hoy" a mano.

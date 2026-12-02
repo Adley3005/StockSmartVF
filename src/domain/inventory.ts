@@ -10,6 +10,9 @@ import { getProductEarliestExpiry } from '../utils/helpers';
 
 const byExpiry = (a: Lot, b: Lot) => a.expiryDate.localeCompare(b.expiryDate);
 
+/** Unidades válidas para mover stock: entero finito mayor que 0. Lo demás es 0 (no se mueve nada). */
+const validUnits = (units: number): number => (Number.isFinite(units) && units > 0 ? Math.floor(units) : 0);
+
 /** Recalcula stock y vencimiento a partir de los lotes (borra lotes en 0). */
 export function withLots(prod: Product, lots: Lot[]): Product {
   const clean = lots.filter((l) => l.quantity > 0);
@@ -20,7 +23,7 @@ export function withLots(prod: Product, lots: Lot[]): Product {
 /** Qué unidades saldrían de cada lote si se descuentan `units` con FEFO. */
 export function takeFromLotsFefo(prod: Product, units: number): Lot[] {
   const taken: Lot[] = [];
-  let remaining = units;
+  let remaining = validUnits(units);
   for (const lot of [...(prod.lots || [])].sort(byExpiry)) {
     if (remaining <= 0) break;
     const take = Math.min(lot.quantity, remaining);
@@ -37,10 +40,12 @@ export function takeFromLotsFefo(prod: Product, units: number): Lot[] {
  * Productos sin lotes (datos antiguos) solo bajan su `stock`.
  */
 export function deductStockFefo(prod: Product, units: number): Product {
+  const n = validUnits(units);
+  if (n === 0) return prod;
   if (!prod.lots || prod.lots.length === 0) {
-    return { ...prod, stock: Math.max(0, prod.stock - units) };
+    return { ...prod, stock: Math.max(0, prod.stock - n) };
   }
-  let remaining = units;
+  let remaining = n;
   const lots = [...prod.lots].sort(byExpiry).map((lot) => {
     if (remaining <= 0) return lot;
     const take = Math.min(lot.quantity, remaining);
@@ -60,6 +65,7 @@ export function restoreStockToLots(prod: Product, units: number, takenLots: Lot[
 
   if (takenLots && takenLots.length > 0) {
     for (const taken of takenLots) {
+      if (validUnits(taken.quantity) === 0) continue;
       const idx = lots.findIndex((l) => l.id === taken.id);
       if (idx >= 0) lots[idx] = { ...lots[idx], quantity: lots[idx].quantity + taken.quantity };
       else lots.push({ ...taken });
@@ -67,6 +73,8 @@ export function restoreStockToLots(prod: Product, units: number, takenLots: Lot[
     return withLots(prod, lots);
   }
 
+  units = validUnits(units);
+  if (units === 0) return prod;
   if (lots.length > 0) {
     lots.sort(byExpiry);
     lots[0] = { ...lots[0], quantity: lots[0].quantity + units };
@@ -78,6 +86,7 @@ export function restoreStockToLots(prod: Product, units: number, takenLots: Lot[
 
 /** Recibir mercadería: siempre crea un lote nuevo; nunca toca la fecha de los existentes. */
 export function addLot(prod: Product, lot: Lot): Product {
+  if (validUnits(lot.quantity) === 0) return prod;
   return withLots(prod, [...(prod.lots || []), lot]);
 }
 
@@ -85,9 +94,10 @@ export function addLot(prod: Product, lot: Lot): Product {
  * Ajustar al conteo físico.
  * - Si hay menos de lo registrado, se descuenta con FEFO (lo más viejo es lo que suele faltar).
  * - Si hay más, la diferencia se suma al lote más nuevo (el de vencimiento más lejano);
- *   si no hay lotes, se crea uno con el vencimiento conocido del producto.
+ *   si no hay lotes, se crea uno con `newLotExpiry` (o el vencimiento conocido del producto).
  */
-export function adjustToCount(prod: Product, physicalCount: number, newLotId: string, today: string): Product {
+export function adjustToCount(prod: Product, physicalCount: number, newLotId: string, today: string, newLotExpiry?: string): Product {
+  if (!Number.isFinite(physicalCount)) return prod;
   const count = Math.max(0, Math.floor(physicalCount));
   const diff = count - prod.stock;
   if (diff === 0) return prod;
@@ -99,5 +109,5 @@ export function adjustToCount(prod: Product, physicalCount: number, newLotId: st
     lots[last] = { ...lots[last], quantity: lots[last].quantity + diff };
     return withLots(prod, lots);
   }
-  return withLots(prod, [{ id: newLotId, quantity: diff, expiryDate: prod.expiryDate, receivedAt: today }]);
+  return withLots(prod, [{ id: newLotId, quantity: diff, expiryDate: newLotExpiry || prod.expiryDate, receivedAt: today }]);
 }

@@ -15,6 +15,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
   const [price, setPrice] = useState<number>(0);
   const [cost, setCost] = useState<number>(0);
   const [minStock, setMinStock] = useState<number>(5);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (product) {
@@ -36,12 +37,9 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
   if (!isOpen || !product) return null;
 
   const handleSave = () => {
-    editProduct(product.id, {
-      price,
-      cost,
-      minStock
-    });
-    onClose();
+    const result = editProduct(product.id, { price, cost, minStock });
+    if (result.ok) onClose();
+    else setError(result.error ?? 'No se pudo guardar.');
   };
 
   return (
@@ -86,7 +84,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
                 step="0.10"
                 min="0"
                 value={price}
-                onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
+                onChange={(e) => { setPrice(parseFloat(e.target.value) || 0); setError(null); }}
                 className="w-full p-2.5 font-mono font-black border border-slate-300 rounded-xl focus:border-emerald-600 outline-none text-sm"
               />
             </div>
@@ -97,7 +95,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
                 step="0.10"
                 min="0"
                 value={cost}
-                onChange={(e) => setCost(parseFloat(e.target.value) || 0)}
+                onChange={(e) => { setCost(parseFloat(e.target.value) || 0); setError(null); }}
                 className="w-full p-2.5 font-mono font-black border border-slate-300 rounded-xl focus:border-emerald-600 outline-none text-sm"
               />
             </div>
@@ -108,9 +106,9 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
               <label className="block font-bold text-slate-700 mb-1">Stock Mínimo ({product.unit}s):</label>
               <input
                 type="number"
-                min="1"
+                min="0"
                 value={minStock}
-                onChange={(e) => setMinStock(parseInt(e.target.value) || 1)}
+                onChange={(e) => { setMinStock(parseInt(e.target.value) || 0); setError(null); }}
                 className="w-full p-2.5 font-mono font-bold border border-slate-300 rounded-xl focus:border-emerald-600 outline-none text-sm"
               />
             </div>
@@ -119,6 +117,10 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({ product, isO
             </p>
           </div>
         </div>
+
+        {error && (
+          <p role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-300 text-[14px] font-bold text-red-900">{error}</p>
+        )}
 
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2 pt-2">

@@ -9,6 +9,7 @@ import { SalesSummary } from '../today/SalesSummary';
 interface TodayViewProps {
   onOpenSupplierOrder: () => void;
   onOpenRetireModal: (product: Product) => void;
+  onOpenStockCount: () => void;
 }
 
 /**
@@ -16,7 +17,7 @@ interface TodayViewProps {
  * 1) la acción principal (anotar una venta), 2) el semáforo de vencimientos,
  * 3) hasta 3 tareas del día y 4) cuánto se vendió. Un solo botón primario.
  */
-export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpenRetireModal }) => {
+export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpenRetireModal, onOpenStockCount }) => {
   const { setActiveTab, cartItemsCount, acceptedPaymentMethods } = useBodega();
   // "Al contado, Yape o fiado" según lo que acepta la bodega
   const methodsText = acceptedPaymentMethods
@@ -46,7 +47,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ onOpenSupplierOrder, onOpe
 
       <ExpiryTrafficLight />
 
-      <TodayTasks onOpenSupplierOrder={onOpenSupplierOrder} onOpenRetireModal={onOpenRetireModal} />
+      <TodayTasks onOpenSupplierOrder={onOpenSupplierOrder} onOpenRetireModal={onOpenRetireModal} onOpenStockCount={onOpenStockCount} />
 
       <SalesSummary />
     </div>
