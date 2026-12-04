@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { useBodega } from '../../context/BodegaContext';
 import { Check, X, Sparkles, Info } from 'lucide-react';
-import { PLANS, Plan, planById, planRank } from '../../domain/plans';
-
-type Billing = 'mensual' | 'anual';
+import { Billing, LAUNCH_PROMO_LABEL, PLANS, Plan, planById, planPrice, planRank } from '../../domain/plans';
 
 const price = (n: number) => (Number.isInteger(n) ? `S/ ${n}` : `S/ ${n.toFixed(2)}`);
 
@@ -71,7 +69,8 @@ export const PlansPanel: React.FC = () => {
         {PLANS.map((plan) => {
           const isCurrent = plan.id === currentPlan;
           const isUpgrade = planRank(plan.id) > planRank(currentPlan);
-          const amount = billing === 'mensual' ? plan.monthly : plan.yearly;
+          const { amount, regular, percentOff } = planPrice(plan, billing);
+          const yearly = planPrice(plan, 'anual');
 
           return (
             <section
@@ -107,14 +106,33 @@ export const PlansPanel: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <p className="text-slate-900">
-                      <span className="font-display text-4xl tabular-nums">{price(amount)}</span>
-                      <span className="text-[15px] text-slate-600"> / {billing === 'mensual' ? 'mes' : 'año'}</span>
+                    {regular !== undefined && (
+                      <p className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="px-2 py-0.5 rounded-full bg-semaforo-rojo text-white text-[13px] font-black">
+                          −{percentOff}%
+                        </span>
+                        <span className="text-[14px] font-bold text-cacao">{LAUNCH_PROMO_LABEL}</span>
+                      </p>
+                    )}
+                    <p className="text-slate-900 flex flex-wrap items-baseline gap-x-2">
+                      {regular !== undefined && (
+                        <s className="text-xl text-slate-500 tabular-nums">
+                          <span className="sr-only">Antes </span>
+                          {price(regular)}
+                        </s>
+                      )}
+                      <span>
+                        <span className="font-display text-4xl tabular-nums">
+                          {regular !== undefined && <span className="sr-only">Ahora </span>}
+                          {price(amount)}
+                        </span>
+                        <span className="text-[15px] text-slate-600"> / {billing === 'mensual' ? 'mes' : 'año'}</span>
+                      </span>
                     </p>
                     <p className="text-[14px] text-slate-600">
                       {billing === 'anual'
-                        ? `Equivale a ${price(Math.round((plan.yearly / 12) * 100) / 100)} al mes`
-                        : `O ${price(plan.yearly)} al año`}
+                        ? `Equivale a ${price(Math.round((amount / 12) * 100) / 100)} al mes`
+                        : `O ${price(yearly.amount)} al año`}
                     </p>
                   </>
                 )}
